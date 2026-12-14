@@ -20,7 +20,13 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     pg = b.new_page(viewport={"width": 1300, "height": 1000})
     errors = []
-    pg.on("console", lambda m: errors.append(m.text) if m.type == "error" and "favicon" not in str(m.location) else None)
+    def console(m):
+        where = m.location.get("url", "")
+        # TiddlyWiki asks its own address with OPTIONS whether it can save there; GitHub Pages answers 405
+        save_probe = "status of 405" in m.text and where.split("#")[0] == url.split("#")[0]
+        if m.type == "error" and "favicon" not in where and not save_probe:
+            errors.append(f"{m.text} {where}")
+    pg.on("console", console)
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.goto(url)
     frame = lambda t: pg.locator(f'.tc-tiddler-frame[data-tiddler-title="{t}"]')
