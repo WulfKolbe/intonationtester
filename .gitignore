@@ -1,6 +1,7 @@
 node_modules/
 dist/
 data/IDMT-SMT-GUITAR*
+data/*.wav
 *.log
 .DS_Store
 report*.json
