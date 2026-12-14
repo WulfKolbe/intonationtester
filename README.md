@@ -34,6 +34,9 @@ More detail:
 - [`docs/intonation-report.pdf`](docs/intonation-report.pdf) – measurements and
   saddle recommendations for real guitars ([LaTeX](docs/intonation-report.tex));
   its data are the `report_*` files in this folder
+- [Example: adjusting an EVH Wolfgang](wiki/report/05-example-adjusting-an-evh-wolfgang.md) –
+  the same guitar recorded before and after moving its saddles: the overall error
+  fell from 5.1 to 4.2 cents RMS
 - [`RECORDING.md`](RECORDING.md) – how to record a guitar for analysis
 - [`data/`](data) – the guitar recordings (mono, 24-bit, 48 kHz,
   silence at the start and end removed)

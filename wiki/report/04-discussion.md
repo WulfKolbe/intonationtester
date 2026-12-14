@@ -16,4 +16,4 @@ The D and G saddles are both far too close to the nut: $-26.2$ and $-20.6$ cen
 
 ---
 
-[Guitar Intonation Diagnosis — Saddle Compensation Report](README.md) · [← 3. Results](03-results.md) · [5. Generated analysis files →](05-generated-analysis-files.md)
+[Guitar Intonation Diagnosis — Saddle Compensation Report](README.md) · [← 3. Results](03-results.md) · [5. Example: adjusting an EVH Wolfgang →](05-example-adjusting-an-evh-wolfgang.md)

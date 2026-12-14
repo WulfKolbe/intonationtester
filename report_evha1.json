@@ -1,0 +1,1111 @@
+{
+  "guitar": "intonation_EVHA_1",
+  "sourceWav": "data/intonation_EVHA_1.wav",
+  "generatedAtIso": "2026-12-14T11:22:46.337Z",
+  "scaleLengthMm": 648,
+  "plucksDetected": 445,
+  "plucksLabeled": 429,
+  "plucksFit": 429,
+  "plucksDroppedOffTarget": 0,
+  "notes": [
+    "onsetDetector=30ms HPF-RMS rise, threshold 0.1x local max rise over 4s, refractory 0.18s",
+    "protocol=frets 0-22, ~3 reps per fret, string order 6->1",
+    "openRefsHz={\"1\":327.08819137913775,\"2\":245.000363545947,\"3\":195.31844756018404,\"4\":145.9943968738896,\"5\":109.87748915309717,\"6\":82.58113593993652}"
+  ],
+  "strings": [
+    {
+      "string": 6,
+      "openHz": 82.58113593993652,
+      "frets": [
+        {
+          "fret": 0,
+          "reps": 13,
+          "measuredHz": 82.58113593993652,
+          "centsError": 0
+        },
+        {
+          "fret": 1,
+          "reps": 8,
+          "measuredHz": 87.70879980452274,
+          "centsError": 4.291197979548977
+        },
+        {
+          "fret": 2,
+          "reps": 4,
+          "measuredHz": 92.96157223785185,
+          "centsError": 4.986646436460864
+        },
+        {
+          "fret": 3,
+          "reps": 4,
+          "measuredHz": 98.50952709150043,
+          "centsError": 5.341193088548128
+        },
+        {
+          "fret": 4,
+          "reps": 3,
+          "measuredHz": 104.19454876325204,
+          "centsError": 2.4747586293058172
+        },
+        {
+          "fret": 5,
+          "reps": 3,
+          "measuredHz": 110.40330431569403,
+          "centsError": 2.6790198806040832
+        },
+        {
+          "fret": 6,
+          "reps": 3,
+          "measuredHz": 116.82380548935323,
+          "centsError": 0.5401406512186113
+        },
+        {
+          "fret": 7,
+          "reps": 3,
+          "measuredHz": 124.03044141628172,
+          "centsError": 4.172099980048218
+        },
+        {
+          "fret": 8,
+          "reps": 3,
+          "measuredHz": 131.4540123523794,
+          "centsError": 4.808810964106284
+        },
+        {
+          "fret": 9,
+          "reps": 3,
+          "measuredHz": 139.3566507750262,
+          "centsError": 5.877225380638474
+        },
+        {
+          "fret": 10,
+          "reps": 3,
+          "measuredHz": 147.66243144651236,
+          "centsError": 6.102381119670308
+        },
+        {
+          "fret": 11,
+          "reps": 3,
+          "measuredHz": 156.0452084325546,
+          "centsError": 1.6958673683344174
+        },
+        {
+          "fret": 12,
+          "reps": 3,
+          "measuredHz": 165.25689395158082,
+          "centsError": 0.9915463372078424
+        },
+        {
+          "fret": 13,
+          "reps": 3,
+          "measuredHz": 175.0855145101186,
+          "centsError": 1.0106724759583503
+        },
+        {
+          "fret": 14,
+          "reps": 3,
+          "measuredHz": 185.87767808207374,
+          "centsError": 4.563231724296986
+        },
+        {
+          "fret": 15,
+          "reps": 3,
+          "measuredHz": 197.6890690650678,
+          "centsError": 11.218719407500078
+        },
+        {
+          "fret": 16,
+          "reps": 3,
+          "measuredHz": 208.9683818172874,
+          "centsError": 7.2806019743549175
+        },
+        {
+          "fret": 17,
+          "reps": 3,
+          "measuredHz": 222.08410328349683,
+          "centsError": 12.66635225587549
+        },
+        {
+          "fret": 18,
+          "reps": 3,
+          "measuredHz": 233.53511903480734,
+          "centsError": -0.2935797531380828
+        },
+        {
+          "fret": 19,
+          "reps": 3,
+          "measuredHz": 248.0278251608144,
+          "centsError": 3.941372829531198
+        },
+        {
+          "fret": 20,
+          "reps": 3,
+          "measuredHz": 262.2767727614014,
+          "centsError": 0.6470553708944486
+        },
+        {
+          "fret": 21,
+          "reps": 3,
+          "measuredHz": 278.93347082621176,
+          "centsError": 7.244271999152379
+        },
+        {
+          "fret": 22,
+          "reps": 3,
+          "measuredHz": 294.82211676388437,
+          "centsError": 3.1527043192810615
+        }
+      ],
+      "compensation": {
+        "string": 6,
+        "deltaSMm": 0.7120116156835657,
+        "rmsBefore": 5.398568430566998,
+        "rmsAfter": 3.4001689625133267,
+        "fretsUsed": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22
+        ]
+      },
+      "diagnostics": {
+        "asymptote": 16,
+        "total": 86,
+        "fallback": 1
+      }
+    },
+    {
+      "string": 5,
+      "openHz": 109.87748915309717,
+      "frets": [
+        {
+          "fret": 0,
+          "reps": 3,
+          "measuredHz": 109.87748915309717,
+          "centsError": 0
+        },
+        {
+          "fret": 1,
+          "reps": 3,
+          "measuredHz": 116.63335280192652,
+          "centsError": 3.301467526878324
+        },
+        {
+          "fret": 2,
+          "reps": 3,
+          "measuredHz": 123.44020440882248,
+          "centsError": 1.4998091561686895
+        },
+        {
+          "fret": 3,
+          "reps": 3,
+          "measuredHz": 130.62880320399674,
+          "centsError": -0.507368546098129
+        },
+        {
+          "fret": 4,
+          "reps": 3,
+          "measuredHz": 138.38700445457573,
+          "centsError": -0.6248543370307487
+        },
+        {
+          "fret": 5,
+          "reps": 3,
+          "measuredHz": 146.31719128409077,
+          "centsError": -4.15587442306318
+        },
+        {
+          "fret": 6,
+          "reps": 3,
+          "measuredHz": 155.22680074789324,
+          "centsError": -1.8218163086417685
+        },
+        {
+          "fret": 7,
+          "reps": 3,
+          "measuredHz": 164.1550406477531,
+          "centsError": -5.004157011894907
+        },
+        {
+          "fret": 8,
+          "reps": 3,
+          "measuredHz": 174.1395248725997,
+          "centsError": -2.782587480098261
+        },
+        {
+          "fret": 9,
+          "reps": 3,
+          "measuredHz": 184.0821159199061,
+          "centsError": -6.65565199985634
+        },
+        {
+          "fret": 10,
+          "reps": 3,
+          "measuredHz": 195.62025856388124,
+          "centsError": -1.4080767007776662
+        },
+        {
+          "fret": 11,
+          "reps": 3,
+          "measuredHz": 207.40099373523213,
+          "centsError": -0.1676500940430828
+        },
+        {
+          "fret": 12,
+          "reps": 3,
+          "measuredHz": 219.5597681450911,
+          "centsError": -1.5385529513794118
+        },
+        {
+          "fret": 13,
+          "reps": 3,
+          "measuredHz": 232.76920667428226,
+          "centsError": -0.3947601273647271
+        },
+        {
+          "fret": 14,
+          "reps": 3,
+          "measuredHz": 245.83090392960884,
+          "centsError": -5.875468405935423
+        },
+        {
+          "fret": 15,
+          "reps": 3,
+          "measuredHz": 261.6671292258236,
+          "centsError": 2.2042262312217495
+        },
+        {
+          "fret": 16,
+          "reps": 3,
+          "measuredHz": 276.2595172667611,
+          "centsError": -3.8460178436492263
+        },
+        {
+          "fret": 17,
+          "reps": 3,
+          "measuredHz": 292.87659990219527,
+          "centsError": -2.723501906084779
+        },
+        {
+          "fret": 18,
+          "reps": 3,
+          "measuredHz": 308.8777841618983,
+          "centsError": -10.63168635204142
+        },
+        {
+          "fret": 19,
+          "reps": 3,
+          "measuredHz": 328.0255970004161,
+          "centsError": -6.504940666400945
+        },
+        {
+          "fret": 20,
+          "reps": 3,
+          "measuredHz": 346.19366087277405,
+          "centsError": -13.17984864741618
+        },
+        {
+          "fret": 21,
+          "reps": 3,
+          "measuredHz": 366.12328015817013,
+          "centsError": -16.2796047028737
+        },
+        {
+          "fret": 22,
+          "reps": 3,
+          "measuredHz": 391.36216155809365,
+          "centsError": -0.8698853883780893
+        }
+      ],
+      "compensation": {
+        "string": 5,
+        "deltaSMm": -0.7264063483832848,
+        "rmsBefore": 5.925406949877616,
+        "rmsAfter": 4.0870315305470095,
+        "fretsUsed": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22
+        ]
+      },
+      "diagnostics": {
+        "asymptote": 9,
+        "total": 69,
+        "fallback": 0
+      }
+    },
+    {
+      "string": 4,
+      "openHz": 145.9943968738896,
+      "frets": [
+        {
+          "fret": 0,
+          "reps": 3,
+          "measuredHz": 145.9943968738896,
+          "centsError": 0
+        },
+        {
+          "fret": 1,
+          "reps": 3,
+          "measuredHz": 155.1842206086856,
+          "centsError": 5.682642118233337
+        },
+        {
+          "fret": 2,
+          "reps": 3,
+          "measuredHz": 164.63786515779404,
+          "centsError": 8.059815140783451
+        },
+        {
+          "fret": 3,
+          "reps": 3,
+          "measuredHz": 174.0677935430163,
+          "centsError": 4.483554892722113
+        },
+        {
+          "fret": 4,
+          "reps": 3,
+          "measuredHz": 184.56244040826016,
+          "centsError": 5.835181563319081
+        },
+        {
+          "fret": 5,
+          "reps": 3,
+          "measuredHz": 195.31634921111646,
+          "centsError": 3.8796592663339844
+        },
+        {
+          "fret": 6,
+          "reps": 3,
+          "measuredHz": 206.69503855424233,
+          "centsError": 1.9089099065795843
+        },
+        {
+          "fret": 7,
+          "reps": 3,
+          "measuredHz": 219.05506533840702,
+          "centsError": 2.456689308509051
+        },
+        {
+          "fret": 8,
+          "reps": 3,
+          "measuredHz": 232.29898766362285,
+          "centsError": 4.08383935808809
+        },
+        {
+          "fret": 9,
+          "reps": 3,
+          "measuredHz": 245.89789630605387,
+          "centsError": 2.575669928299786
+        },
+        {
+          "fret": 10,
+          "reps": 3,
+          "measuredHz": 260.1451787353777,
+          "centsError": 0.08476306902854062
+        },
+        {
+          "fret": 11,
+          "reps": 3,
+          "measuredHz": 276.70235913769,
+          "centsError": 6.90633205034726
+        },
+        {
+          "fret": 12,
+          "reps": 3,
+          "measuredHz": 292.9536554216202,
+          "centsError": 5.7113410036674095
+        },
+        {
+          "fret": 13,
+          "reps": 3,
+          "measuredHz": 309.8748652511579,
+          "centsError": 2.927285663850786
+        },
+        {
+          "fret": 14,
+          "reps": 3,
+          "measuredHz": 329.13384468311375,
+          "centsError": 7.3136618309207195
+        },
+        {
+          "fret": 15,
+          "reps": 3,
+          "measuredHz": 349.0970921198641,
+          "centsError": 9.258406553469444
+        },
+        {
+          "fret": 16,
+          "reps": 3,
+          "measuredHz": 367.2001959741742,
+          "centsError": -3.2154066257074265
+        },
+        {
+          "fret": 17,
+          "reps": 3,
+          "measuredHz": 391.5111778717174,
+          "centsError": 7.7685963787298045
+        },
+        {
+          "fret": 18,
+          "reps": 3,
+          "measuredHz": 411.9946707945524,
+          "centsError": -3.944789790855248
+        },
+        {
+          "fret": 19,
+          "reps": 3,
+          "measuredHz": 437.81579234868786,
+          "centsError": 1.2931923931148963
+        },
+        {
+          "fret": 20,
+          "reps": 3,
+          "measuredHz": 463.56064410593956,
+          "centsError": 0.2141045075760732
+        },
+        {
+          "fret": 21,
+          "reps": 3,
+          "measuredHz": 491.4460976564052,
+          "centsError": 1.3442255693542362
+        },
+        {
+          "fret": 22,
+          "reps": 3,
+          "measuredHz": 525.8886135401492,
+          "centsError": 18.61311108826353
+        }
+      ],
+      "compensation": {
+        "string": 4,
+        "deltaSMm": 0.6860946526731733,
+        "rmsBefore": 6.265970797224735,
+        "rmsAfter": 4.788779712693487,
+        "fretsUsed": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22
+        ]
+      },
+      "diagnostics": {
+        "asymptote": 12,
+        "total": 69,
+        "fallback": 0
+      }
+    },
+    {
+      "string": 3,
+      "openHz": 195.31844756018404,
+      "frets": [
+        {
+          "fret": 0,
+          "reps": 4,
+          "measuredHz": 195.31844756018404,
+          "centsError": 0
+        },
+        {
+          "fret": 1,
+          "reps": 3,
+          "measuredHz": 208.7003871125147,
+          "centsError": 14.726072338343652
+        },
+        {
+          "fret": 2,
+          "reps": 3,
+          "measuredHz": 220.06111839408973,
+          "centsError": 6.491257883865443
+        },
+        {
+          "fret": 3,
+          "reps": 3,
+          "measuredHz": 233.44712288339267,
+          "centsError": 8.721110372217652
+        },
+        {
+          "fret": 4,
+          "reps": 3,
+          "measuredHz": 246.88231051755494,
+          "centsError": 5.59430326265152
+        },
+        {
+          "fret": 5,
+          "reps": 3,
+          "measuredHz": 261.31287743901044,
+          "centsError": 3.940007031304519
+        },
+        {
+          "fret": 6,
+          "reps": 3,
+          "measuredHz": 276.93107279185847,
+          "centsError": 4.438467361261818
+        },
+        {
+          "fret": 7,
+          "reps": 3,
+          "measuredHz": 291.98161586446747,
+          "centsError": -3.9408173866203584
+        },
+        {
+          "fret": 8,
+          "reps": 3,
+          "measuredHz": 309.8740494287302,
+          "centsError": -0.9755306397454677
+        },
+        {
+          "fret": 9,
+          "reps": 3,
+          "measuredHz": 327.7662440622141,
+          "centsError": -3.793121030954546
+        },
+        {
+          "fret": 10,
+          "reps": 3,
+          "measuredHz": 348.3733128388811,
+          "centsError": 1.767073022968898
+        },
+        {
+          "fret": 11,
+          "reps": 3,
+          "measuredHz": 368.19917718945226,
+          "centsError": -2.410176219074298
+        },
+        {
+          "fret": 12,
+          "reps": 3,
+          "measuredHz": 390.2515171653761,
+          "centsError": -1.7087703725907848
+        },
+        {
+          "fret": 13,
+          "reps": 3,
+          "measuredHz": 412.85607773268504,
+          "centsError": -4.227127205371027
+        },
+        {
+          "fret": 14,
+          "reps": 3,
+          "measuredHz": 437.61384517221524,
+          "centsError": -3.4038002897848028
+        },
+        {
+          "fret": 15,
+          "reps": 3,
+          "measuredHz": 466.77278353182294,
+          "centsError": 8.27067236502593
+        },
+        {
+          "fret": 16,
+          "reps": 3,
+          "measuredHz": 491.80972714938866,
+          "centsError": -1.2735363922791365
+        },
+        {
+          "fret": 17,
+          "reps": 3,
+          "measuredHz": 521.411193900595,
+          "centsError": -0.08799268613723617
+        },
+        {
+          "fret": 18,
+          "reps": 3,
+          "measuredHz": 553.249962703393,
+          "centsError": 2.5238790431375158
+        },
+        {
+          "fret": 19,
+          "reps": 3,
+          "measuredHz": 586.906600309716,
+          "centsError": 4.763259702656665
+        },
+        {
+          "fret": 20,
+          "reps": 3,
+          "measuredHz": 621.8797778787477,
+          "centsError": 4.96898622943347
+        },
+        {
+          "fret": 21,
+          "reps": 3,
+          "measuredHz": 658.389949806761,
+          "centsError": 3.736916685917933
+        },
+        {
+          "fret": 22,
+          "reps": 3,
+          "measuredHz": 698.0655980311038,
+          "centsError": 5.041277951342316
+        }
+      ],
+      "compensation": {
+        "string": 3,
+        "deltaSMm": 0.35121657380027427,
+        "rmsBefore": 5.380557262911842,
+        "rmsAfter": 4.966394970900766,
+        "fretsUsed": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22
+        ]
+      },
+      "diagnostics": {
+        "asymptote": 10,
+        "total": 70,
+        "fallback": 0
+      }
+    },
+    {
+      "string": 2,
+      "openHz": 245.000363545947,
+      "frets": [
+        {
+          "fret": 0,
+          "reps": 4,
+          "measuredHz": 245.000363545947,
+          "centsError": 0
+        },
+        {
+          "fret": 1,
+          "reps": 3,
+          "measuredHz": 260.94394490847253,
+          "centsError": 9.14724229568752
+        },
+        {
+          "fret": 2,
+          "reps": 3,
+          "measuredHz": 275.6935755354262,
+          "centsError": 4.338110501793393
+        },
+        {
+          "fret": 3,
+          "reps": 3,
+          "measuredHz": 292.15317643536434,
+          "centsError": 4.729302101581282
+        },
+        {
+          "fret": 4,
+          "reps": 3,
+          "measuredHz": 309.13879388021655,
+          "centsError": 2.564983543315932
+        },
+        {
+          "fret": 5,
+          "reps": 3,
+          "measuredHz": 327.5989694345126,
+          "centsError": 2.9763142604200477
+        },
+        {
+          "fret": 6,
+          "reps": 3,
+          "measuredHz": 346.50990655844737,
+          "centsError": 0.13525074347567542
+        },
+        {
+          "fret": 7,
+          "reps": 3,
+          "measuredHz": 367.253807521623,
+          "centsError": 0.7922697014858687
+        },
+        {
+          "fret": 8,
+          "reps": 3,
+          "measuredHz": 389.8405208453565,
+          "centsError": 4.120198201267648
+        },
+        {
+          "fret": 9,
+          "reps": 3,
+          "measuredHz": 411.2192560412018,
+          "centsError": -3.451280666526205
+        },
+        {
+          "fret": 10,
+          "reps": 3,
+          "measuredHz": 436.8573504198954,
+          "centsError": 1.2540500083156554
+        },
+        {
+          "fret": 11,
+          "reps": 2,
+          "measuredHz": 463.2667132269894,
+          "centsError": 2.8709622055531487
+        },
+        {
+          "fret": 12,
+          "reps": 3,
+          "measuredHz": 490.4502617655503,
+          "centsError": 1.5875343013552912
+        },
+        {
+          "fret": 13,
+          "reps": 3,
+          "measuredHz": 518.0187161148389,
+          "centsError": -3.735599542217429
+        },
+        {
+          "fret": 14,
+          "reps": 2,
+          "measuredHz": 548.9826586388497,
+          "centsError": -3.2279745687477237
+        },
+        {
+          "fret": 15,
+          "reps": 4,
+          "measuredHz": 582.5755967658664,
+          "centsError": -0.4063435352350681
+        },
+        {
+          "fret": 16,
+          "reps": 3,
+          "measuredHz": 616.4302567851862,
+          "centsError": -2.615455999136175
+        },
+        {
+          "fret": 17,
+          "reps": 2,
+          "measuredHz": 650.4228419293804,
+          "centsError": -9.687159530248406
+        },
+        {
+          "fret": 18,
+          "reps": 2,
+          "measuredHz": 693.0504587874334,
+          "centsError": 0.21180505587529677
+        },
+        {
+          "fret": 19,
+          "reps": 3,
+          "measuredHz": 734.9611824154744,
+          "centsError": 1.8609978087341075
+        },
+        {
+          "fret": 20,
+          "reps": 3,
+          "measuredHz": 778.5839447440068,
+          "centsError": 1.6824460607468978
+        },
+        {
+          "fret": 21,
+          "reps": 3,
+          "measuredHz": 824.1623070071614,
+          "centsError": 0.17351232880513132
+        },
+        {
+          "fret": 22,
+          "reps": 3,
+          "measuredHz": 875.7224564149336,
+          "centsError": 5.227781017210206
+        }
+      ],
+      "compensation": {
+        "string": 2,
+        "deltaSMm": 0.07849786606228149,
+        "rmsBefore": 3.937487226354999,
+        "rmsAfter": 3.910181370127352,
+        "fretsUsed": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22
+        ]
+      },
+      "diagnostics": {
+        "asymptote": 13,
+        "total": 67,
+        "fallback": 0
+      }
+    },
+    {
+      "string": 1,
+      "openHz": 327.08819137913775,
+      "frets": [
+        {
+          "fret": 0,
+          "reps": 3,
+          "measuredHz": 327.08819137913775,
+          "centsError": 0
+        },
+        {
+          "fret": 1,
+          "reps": 3,
+          "measuredHz": 347.25230404279506,
+          "centsError": 3.565508960271775
+        },
+        {
+          "fret": 2,
+          "reps": 3,
+          "measuredHz": 367.621763463761,
+          "centsError": 2.251002262291063
+        },
+        {
+          "fret": 3,
+          "reps": 3,
+          "measuredHz": 389.7103218523215,
+          "centsError": 3.2669608306080864
+        },
+        {
+          "fret": 4,
+          "reps": 3,
+          "measuredHz": 412.2657380952528,
+          "centsError": 0.6738719074608306
+        },
+        {
+          "fret": 5,
+          "reps": 3,
+          "measuredHz": 436.7151848779765,
+          "centsError": 0.41562356762513913
+        },
+        {
+          "fret": 6,
+          "reps": 3,
+          "measuredHz": 461.4764313019768,
+          "centsError": -4.107249516231452
+        },
+        {
+          "fret": 7,
+          "reps": 3,
+          "measuredHz": 489.95173579982077,
+          "centsError": -0.4480440354506894
+        },
+        {
+          "fret": 8,
+          "reps": 3,
+          "measuredHz": 518.3357562853205,
+          "centsError": -2.95130891162882
+        },
+        {
+          "fret": 9,
+          "reps": 3,
+          "measuredHz": 549.5906720731505,
+          "centsError": -1.5865891129065421
+        },
+        {
+          "fret": 10,
+          "reps": 3,
+          "measuredHz": 582.4928540399299,
+          "centsError": -0.9271897258819238
+        },
+        {
+          "fret": 11,
+          "reps": 3,
+          "measuredHz": 616.0146645987533,
+          "centsError": -4.057976321997936
+        },
+        {
+          "fret": 12,
+          "reps": 2,
+          "measuredHz": 652.8069638573942,
+          "centsError": -3.627874069472305
+        },
+        {
+          "fret": 13,
+          "reps": 3,
+          "measuredHz": 691.8437379887358,
+          "centsError": -3.0801433846731414
+        },
+        {
+          "fret": 14,
+          "reps": 3,
+          "measuredHz": 733.302724156919,
+          "centsError": -2.324932329714899
+        },
+        {
+          "fret": 15,
+          "reps": 3,
+          "measuredHz": 775.6708787763213,
+          "centsError": -5.082043980583384
+        },
+        {
+          "fret": 16,
+          "reps": 3,
+          "measuredHz": 822.7914777155299,
+          "centsError": -2.9833899771412042
+        },
+        {
+          "fret": 17,
+          "reps": 3,
+          "measuredHz": 873.5748949853365,
+          "centsError": 0.7020646032397341
+        },
+        {
+          "fret": 18,
+          "reps": 3,
+          "measuredHz": 925.7927454429049,
+          "centsError": 1.2114981922946093
+        },
+        {
+          "fret": 19,
+          "reps": 3,
+          "measuredHz": 981.0653529260014,
+          "centsError": 1.603481438484885
+        },
+        {
+          "fret": 20,
+          "reps": 3,
+          "measuredHz": 1039.3853650365536,
+          "centsError": 1.5748835255705247
+        },
+        {
+          "fret": 21,
+          "reps": 3,
+          "measuredHz": 1102.2097284367267,
+          "centsError": 3.1766220855398553
+        },
+        {
+          "fret": 22,
+          "reps": 3,
+          "measuredHz": 1168.145576056861,
+          "centsError": 3.7621943771762267
+        }
+      ],
+      "compensation": {
+        "string": 1,
+        "deltaSMm": -0.03824893129625768,
+        "rmsBefore": 2.7695031318390733,
+        "rmsAfter": 2.760295150172909,
+        "fretsUsed": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22
+        ]
+      },
+      "diagnostics": {
+        "asymptote": 6,
+        "total": 68,
+        "fallback": 0
+      }
+    }
+  ],
+  "warnings": [
+    "string 2: pluck 330 @162.8s = 437.7 Hz is 109 ¢ from frets 11–13 — skipped",
+    "string 2: pluck 348 @171.1s = 590.6 Hz is 190 ¢ from frets 17–19 — skipped",
+    "string 2: pluck 351 @172.3s = 588.9 Hz is 295 ¢ from frets 18–20 — skipped",
+    "string 1: pluck 402 @193.2s = 599.6 Hz is 164 ¢ from frets 12–14 — skipped",
+    "string 1: pluck 433 @209.7s has no pitch — skipped",
+    "string 1: pluck 434 @209.9s has no pitch — skipped",
+    "string 1: pluck 435 @210.1s has no pitch — skipped",
+    "string 1: pluck 436 @210.4s has no pitch — skipped",
+    "string 1: pluck 437 @210.6s has no pitch — skipped",
+    "string 1: pluck 438 @210.8s has no pitch — skipped",
+    "string 1: pluck 439 @211.0s has no pitch — skipped",
+    "string 1: pluck 440 @211.2s has no pitch — skipped",
+    "string 1: pluck 441 @211.3s has no pitch — skipped",
+    "string 1: pluck 442 @211.5s has no pitch — skipped",
+    "string 1: pluck 443 @211.7s has no pitch — skipped",
+    "string 1: pluck 444 @211.9s has no pitch — skipped",
+    "string 6 fret 0 @2.0s: fit failed (Need >= 6 valid frames for relaxation fit; got 3.) — string-range f0 used",
+    "string 2: pluck 339 @166.8s re-labeled fret 14 -> 15"
+  ]
+}

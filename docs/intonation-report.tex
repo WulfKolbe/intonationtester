@@ -24,7 +24,9 @@ Three instruments were recorded, analysed with the intonation diagnosis
 pipeline, and diagnosed for static fret--saddle geometry error.  For each
 string the report gives the saddle displacement $\Delta S$ that minimises the
 root-mean-square pitch error across the playable fret range, together with the
-residual error before and after compensation.  All recordings, their scale
+residual error before and after compensation.  A fourth guitar, an EVH Wolfgang
+Standard, was recorded before and after its saddles were adjusted and shows the
+method in use.  All recordings, their scale
 lengths, and their measured open-string tunings are listed so that every figure
 can be traced back to its source file.
 \end{abstract}
@@ -41,7 +43,8 @@ channels whose left and right samples were bit-identical; the files were
 therefore downmixed to one channel and silence-trimmed.  Re-running the
 pipeline on these files reproduces the results obtained from the original
 stereo recordings exactly --- same open-string references, same $\Delta S$, same
-RMS, same per-pluck cents, same pluck counts --- for all four takes.
+RMS, same per-pluck cents, same pluck counts --- for the Fender, Guild, Hoyer and
+Fretking takes.
 
 \begin{table}[htbp]
 \centering
@@ -50,6 +53,8 @@ owner; $\Delta S$ scales linearly with the scale length, so these values are
 required to convert the dimensionless pitch error into a saddle displacement in
 millimetres.}
 \label{tab:files}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lllll}
 \toprule
 Instrument & Scale length & Duration & File & Role \\
@@ -62,6 +67,10 @@ Hoyer M.27          & \SI{25.2}{\inch} (\SI{640}{\milli\metre}) & \SI{162.2}{\se
   & \path{data/hoyer1.wav} & measured \\
 Fretking            & \SI{25.5}{\inch} (\SI{648}{\milli\metre}) & \SI{181.1}{\second}
   & \path{data/fretking1.wav} & reference \\
+EVH Wolfgang & \SI{25.5}{\inch} (\SI{648}{\milli\metre}) & \SI{211.9}{\second}
+  & \path{data/intonation_EVHA_1.wav} & before \\
+EVH Wolfgang & \SI{25.5}{\inch} (\SI{648}{\milli\metre}) & \SI{301.2}{\second}
+  & \path{data/intonation_EVHA_2.wav} & after \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -80,8 +89,8 @@ Notes on the files:
         \texttt{GuildM75\_1.wav} and \SI{1.0}{\second} off
         \texttt{fretking1.wav}; \texttt{FenderStrat\_1.wav} was untouched at
         its head (first pluck at \SI{0.793}{\second}).  No pluck was lost: the
-        detector finds 445, 429, 421 and 483 onsets in the four files, the same
-        counts the originals yielded for these takes.
+        detector finds 445, 429, 421 and 483 onsets in the Fender, Guild, Hoyer and
+        Fretking files, the same counts the originals yielded for these takes.
   \item \texttt{fretking1.wav} is the reference instrument on which the onset
         detector was validated: switching to the local-maximum threshold
         reproduced the previously accepted report in 125 of 132 table rows,
@@ -259,6 +268,58 @@ than a single misplaced saddle, and it is the worst of the three instruments
 (RMS \SI{16.4}{\cent} on D before compensation).
 
 %==========================================================================
+\section{Example: adjusting an EVH Wolfgang}
+\label{sec:evh}
+
+This guitar shows the complete cycle: record, analyse, move the saddles, record
+again.  The saddles were adjusted on the basis of the analysis of
+\path{data/intonation_EVHA_1.wav}; \path{data/intonation_EVHA_2.wav} is the same
+guitar after that adjustment.  Both takes cover all six strings on frets 1--22,
+with 429 and 443 labelled plucks.
+
+\begin{table}[htbp]
+\centering
+\caption{EVH Wolfgang Standard before and after the adjustment.  RMS error in
+\si{\cent} is the measured error of each take over frets 1--22; $\Delta S$ in
+millimetres is the saddle move the analysis still asks for.  Fret 16 of the B
+string is left out of both takes, see the text.}
+\label{tab:evh}
+\begin{tabular}{lcccc}
+\toprule
+String & RMS before & RMS after & $\Delta S$ before & $\Delta S$ after \\
+\midrule
+6 (low E)  & $5.4$ & $\mathbf{2.9}$ & $+0.71$ & $+0.39$ \\
+5 (A)      & $5.9$ & $6.3$ & $-0.73$ & $-0.91$ \\
+4 (D)      & $6.3$ & $\mathbf{4.5}$ & $+0.69$ & $+0.39$ \\
+3 (G)      & $5.4$ & $\mathbf{4.2}$ & $+0.35$ & $-0.11$ \\
+2 (B)      & $4.0$ & $3.8$ & $+0.11$ & $+0.50$ \\
+1 (high E) & $2.8$ & $\mathbf{2.0}$ & $-0.04$ & $+0.16$ \\
+\midrule
+All strings & $5.1$ & $\mathbf{4.2}$ & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+The adjustment was successful: the error over the whole fingerboard fell from
+\SI{5.1}{\cent} to \SI{4.2}{\cent} RMS, and the low E string improved most, from
+\SI{5.4}{\cent} to \SI{2.9}{\cent}.  Errors above \SI{10}{\cent} went from 7 to 4 of
+the 131 compared notes.
+
+One string is left to do.  The A string did not improve: it is still flat towards
+the upper frets, and the analysis still asks for about \SI{0.9}{\milli\metre}
+towards the nut, which would bring it from \SI{6.3}{\cent} to about
+\SI{3.3}{\cent}.
+
+\paragraph{The omitted note.}
+For the B string at fret 16 the second take's result file gives
+\SI{-48.4}{\cent}.  This is an analysis error, not a fault of the guitar.  The
+three plucks last only about \SI{0.3}{\second}, and the pitch fit included the
+gaps between them.  A direct spectral measurement finds them at about
+613.5, 617 and \SI{617}{\hertz}, against \SI{616.1}{\hertz} expected.  With that
+value included, the B string would show an RMS error of \SI{11.0}{\cent}.
+
+%==========================================================================
 \section{Generated analysis files}
 \label{sec:outputs}
 
@@ -270,12 +331,14 @@ report_strat_v4.{json,csv,plucks.csv}    Fender Strat, scale 648 mm
 report_guild_628.{json,csv,plucks.csv}   Guild M-75,   scale 628 mm
 report_hoyer_640.{json,csv,plucks.csv}   Hoyer M.27,   scale 640 mm
 report_fretking1.{json,csv,plucks.csv}   Fretking reference, scale 648 mm
+report_evha1.{json,csv,plucks.csv}       EVH Wolfgang before, scale 648 mm
+report_evha2.{json,csv,plucks.csv}       EVH Wolfgang after,  scale 648 mm
 \end{verbatim}
 
 \noindent
-All four report sets live in the repository root, alongside the WAVs in
+All six report sets live in the repository root, alongside the WAVs in
 \texttt{data/}.  They are derived artefacts: the commands
-below regenerate them.  These four sets are published with the repository;
+below regenerate them.  These six sets are published with the repository;
 \texttt{.gitignore} excludes any other \texttt{report*} output.
 
 \section{Reproduction}
@@ -290,6 +353,10 @@ bun run scripts/analyze-recording.ts \
     data/hoyer1.wav       640 report_hoyer_640
 bun run scripts/analyze-recording.ts \
     data/fretking1.wav    648 report_fretking1
+bun run scripts/analyze-recording.ts \
+    data/intonation_EVHA_1.wav 648 report_evha1
+bun run scripts/analyze-recording.ts \
+    data/intonation_EVHA_2.wav 648 report_evha2
 \end{verbatim}
 
 \noindent
@@ -297,7 +364,7 @@ bun run scripts/analyze-recording.ts \
 \texttt{WAV SCALE\_MM OUT\_PREFIX [a:b]} and writes
 \texttt{OUT\_PREFIX\{.json,.csv,.plucks.csv\}}.  The optional \texttt{a:b} is
 a half-open global pluck-index range used to isolate one take inside a file
-that holds several.  None of the four commands above needs it: the duplicate
+that holds several.  None of the commands above needs it: the duplicate
 Fretking take that used to prefix \texttt{hoyer1.wav} has been trimmed away,
 so the whole file is now the Hoyer take.
 
