@@ -27,8 +27,8 @@ to move each saddle to improve it:
 
 More detail:
 
-- [`index.html`](index.html) – report and mathematics as one offline wiki: download it
-  and open it in a browser, or read the same pages [here](wiki/README.md)
+- [The wiki](https://wulfkolbe.github.io/intonationtester/) – report and mathematics to read
+  in the browser; [`index.html`](index.html) is the same wiki as one file for offline use
 - [`docs/intonation-math.pdf`](docs/intonation-math.pdf) – the full mathematics
   ([LaTeX](docs/intonation-math.tex))
 - [`docs/intonation-report.pdf`](docs/intonation-report.pdf) – measurements and
@@ -280,7 +280,7 @@ pdflatex docs/intonation-math.tex
 
 ## License
 
-MIT
+[MIT](LICENSE)
 
 ---
 
