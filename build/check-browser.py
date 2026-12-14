@@ -4,6 +4,8 @@
 Checks that each page shows its heading, that every formula is rendered without an error, that
 relative links open the right page inside the wiki, that links to other repository files go to
 GitHub, and that the page reports no errors. Needs python3-playwright with its Chromium.
+
+Author: Claude Opus 5.5 (Claude Code), for Wulf Alexander Kolbe, 2026.
 """
 import os, re, sys
 from playwright.sync_api import sync_playwright

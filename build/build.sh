@@ -6,6 +6,8 @@
 #
 # Needs python3, pandoc, pdftotext (poppler), node and TiddlyWiki 5.4.1:
 #     npm install tiddlywiki@5.4.1      (in this folder or in your home folder)
+#
+# Author: Claude Opus 5.5 (Claude Code), for Wulf Alexander Kolbe, 2026.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"

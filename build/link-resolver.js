@@ -8,6 +8,8 @@ The Markdown keeps its GitHub-relative links ("../README.md", "../../docs/report
 are repository paths, so a relative link names a tiddler when that page is in the wiki: the click then
 opens it. A link to any other file of the repository (PDF, data, source) opens on GitHub, so it works
 wherever this HTML file is. No tiddler text is rewritten.
+
+Adapted from drillgroup's workbook wiki by Claude Opus 5.5 (Claude Code), for Wulf Alexander Kolbe, 2026.
 \*/
 (function () {
   "use strict";

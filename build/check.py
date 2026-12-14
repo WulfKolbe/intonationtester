@@ -5,6 +5,8 @@
 2. Equation numbers and links: every relative link of every page leads to a file.
 3. Every formula compiles with the KaTeX that TiddlyWiki uses.
 4. index.html holds every page with the exact text of its Markdown file, and the settings.
+
+Author: Claude Opus 5.5 (Claude Code), for Wulf Alexander Kolbe, 2026.
 """
 import collections, json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

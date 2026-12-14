@@ -5,6 +5,8 @@ Follows drillgroup's delivery contract (one Markdown source, two TiddlyWiki mode
 of its workbook wiki: every page is a symlink to the Markdown file plus a <page>.meta file with the
 TiddlyWiki fields. The title is the repository path, so relative Markdown links work on GitHub and,
 through link-resolver.js, in the wiki.
+
+Author: Claude Opus 5.5 (Claude Code), for Wulf Alexander Kolbe, 2026.
 """
 import hashlib, json, os, re, shutil, subprocess
 from datetime import datetime, timezone

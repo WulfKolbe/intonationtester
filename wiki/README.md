@@ -12,3 +12,5 @@ Does a guitar play in tune on every fret, and how far must each saddle move to i
 - **[Recording guide](../RECORDING.md)**: how to record a guitar for analysis
 
 The pages of the report and the mathematics are generated from the LaTeX files in [docs](../docs) by `build/build.sh`. To change them, edit the LaTeX and build again.
+
+This start page and the wiki build were written by Claude Opus 5.5 (Claude Code).

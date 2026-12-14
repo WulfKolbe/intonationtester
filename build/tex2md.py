@@ -10,6 +10,8 @@ conversion. Four things pandoc loses or cannot do are handled here:
   * equation numbers: written as \\tag{n}, so \\eqref and the PDF numbering agree;
   * \\ref, \\eqref: the printed number, linked to the page that holds the target.
 Every page gets a <page>.md.meta file with its TiddlyWiki fields (title = repository path).
+
+Author: Claude Opus 5.5 (Claude Code), for Wulf Alexander Kolbe, 2026.
 """
 import json, os, re, subprocess, sys
 

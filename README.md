@@ -10,6 +10,8 @@ parsing, IIR filtering, YIN/CMNDF pitch estimation, Lanczos sinc refinement,
 Hua–Sarkar matrix pencil, and Levenberg–Marquardt fits are all implemented
 in pure TS and unit-tested against analytical ground truths.
 
+A demonstration of [PDFDRILL](https://github.com/WulfKolbe/pdfdrill): the source documents were drilled with PDFDRILL (Mathpix).
+
 ## Summary
 
 Record a guitar string by string, plucking each fret in turn, and this
@@ -287,4 +289,5 @@ pdflatex docs/intonation-math.tex
 
 ---
 
-All code and calculation performed by Opencode running MiMo-V2.6-Flash for free.
+Analysis code, mathematics and calculations by OpenCode running MiMo-V2.6-Flash (free).
+Wiki build and publishing with Claude Code.

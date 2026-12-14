@@ -25,3 +25,7 @@ What the build takes care of:
 - **Equation numbers** match the PDF, and references link to the page with the equation.
 - **Links** are ordinary relative Markdown links. They work on GitHub, and `link-resolver.js` makes them work inside the wiki; links to other files of the repository open on GitHub.
 - **Formulas** are compiled with the same KaTeX that TiddlyWiki uses.
+
+## Author
+
+The files in `build/` and the start page `wiki/README.md` were written by Claude Opus 5.5 (Claude Code) for Wulf Alexander Kolbe, 2026. The link resolver and the TiddlyWiki settings are adapted from his drillgroup wiki.
