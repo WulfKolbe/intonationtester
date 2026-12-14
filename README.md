@@ -27,11 +27,13 @@ to move each saddle to improve it:
 
 More detail:
 
-- [`docs/intonation-math.tex`](docs/intonation-math.tex) – the full mathematics
-- [`docs/intonation-report.tex`](docs/intonation-report.tex) – measurements and
-  saddle recommendations for real guitars
+- [`docs/intonation-math.pdf`](docs/intonation-math.pdf) – the full mathematics
+  ([LaTeX](docs/intonation-math.tex))
+- [`docs/intonation-report.pdf`](docs/intonation-report.pdf) – measurements and
+  saddle recommendations for real guitars ([LaTeX](docs/intonation-report.tex));
+  its data are the `report_*` files in this folder
 - [`RECORDING.md`](RECORDING.md) – how to record a guitar for analysis
-- [`data/trimmed/`](data/trimmed) – the guitar recordings (mono, 24-bit, 48 kHz,
+- [`data/`](data) – the guitar recordings (mono, 24-bit, 48 kHz,
   silence at the start and end removed)
 
 ## Pipeline
@@ -73,7 +75,7 @@ More detail:
 ```bash
 # Requires Bun ≥ 1.2 (visualization also uses ffmpeg for PNGs)
 bun install
-bun test                 # full suite (57 tests)
+bun test                 # full suite (78 tests)
 bun run typecheck        # tsc --noEmit
 
 # Segment a recording of sequential plucks

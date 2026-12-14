@@ -3,7 +3,7 @@
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
-\usepackage{hyperref}
+\usepackage[hidelinks]{hyperref}
 \usepackage{siunitx}
 \usepackage{graphicx}
 
@@ -35,9 +35,13 @@ can be traced back to its source file.
 \section{Instruments, scale lengths and data files}
 \label{sec:data}
 
-All recordings are 2-channel, \SI{48}{\kilo\hertz}, 24-bit WAV files stored in
-the \texttt{data/} directory of the repository
-\path{/home/wkolbe/intoationtester/data/}.
+All recordings are mono, \SI{48}{\kilo\hertz}, 24-bit WAV files stored in the
+\texttt{data/} directory of the repository.  They were captured with two
+channels whose left and right samples were bit-identical; the files were
+therefore downmixed to one channel and silence-trimmed.  Re-running the
+pipeline on these files reproduces the results obtained from the original
+stereo recordings exactly --- same open-string references, same $\Delta S$, same
+RMS, same per-pluck cents, same pluck counts --- for all four takes.
 
 \begin{table}[htbp]
 \centering
@@ -50,13 +54,13 @@ millimetres.}
 \toprule
 Instrument & Scale length & Duration & File & Role \\
 \midrule
-Fender Stratocaster & \SI{25.5}{\inch} (\SI{648}{\milli\metre}) & \SI{374.7}{\second}
+Fender Stratocaster & \SI{25.5}{\inch} (\SI{648}{\milli\metre}) & \SI{163.2}{\second}
   & \path{data/FenderStrat_1.wav} & measured \\
-Guild M-75          & \SI{24.75}{\inch} (\SI{628}{\milli\metre}) & \SI{374.7}{\second}
+Guild M-75          & \SI{24.75}{\inch} (\SI{628}{\milli\metre}) & \SI{170.6}{\second}
   & \path{data/GuildM75_1.wav} & measured \\
-Hoyer M.27          & \SI{25.2}{\inch} (\SI{640}{\milli\metre}) & \SI{374.7}{\second}
+Hoyer M.27          & \SI{25.2}{\inch} (\SI{640}{\milli\metre}) & \SI{162.2}{\second}
   & \path{data/hoyer1.wav} & measured \\
-Fretking            & \SI{25.5}{\inch} (\SI{648}{\milli\metre}) & \SI{217.7}{\second}
+Fretking            & \SI{25.5}{\inch} (\SI{648}{\milli\metre}) & \SI{181.1}{\second}
   & \path{data/fretking1.wav} & reference \\
 \bottomrule
 \end{tabular}
@@ -66,17 +70,23 @@ Fretking            & \SI{25.5}{\inch} (\SI{648}{\milli\metre}) & \SI{217.7}{\se
 Notes on the files:
 
 \begin{itemize}
-  \item \texttt{FenderStrat\_1.wav}, \texttt{GuildM75\_1.wav} and
-        \texttt{hoyer1.wav} are all \SI{374.73}{\second} long but differ in
-        content; they are independent takes.
-  \item The first \SI{212.5}{\second} of \texttt{hoyer1.wav} is bit-identical
-        to \texttt{fretking1.wav}.  The Hoyer take itself occupies
-        \SIrange{213.8}{370.2}{\second} of that file; the analysis of the
-        Hoyer therefore uses onset indices 483--903.
-  \item \texttt{fretking1.wav} is the reference instrument used to validate the
-        detector: its analysis reproduces the previously accepted report in 125
-        of 132 table rows, the remaining 7 differing by at most
-        \SI{4.4}{\cent} purely because additional plucks were recovered.
+  \item The three measured takes are independent recordings of different
+        instruments.  \texttt{hoyer1.wav} previously opened with a
+        bit-identical copy of the first \SI{212.5}{\second} of
+        \texttt{fretking1.wav}; that duplicate has been trimmed away, so the
+        file now holds only the Hoyer take, whose first pluck falls at
+        \SI{1.317}{\second}.
+  \item Trimming removed silence only.  \SI{98.0}{\second} came off the head of
+        \texttt{GuildM75\_1.wav} and \SI{1.0}{\second} off
+        \texttt{fretking1.wav}; \texttt{FenderStrat\_1.wav} was untouched at
+        its head (first pluck at \SI{0.793}{\second}).  No pluck was lost: the
+        detector finds 445, 429, 421 and 483 onsets in the four files, the same
+        counts the originals yielded for these takes.
+  \item \texttt{fretking1.wav} is the reference instrument on which the onset
+        detector was validated: switching to the local-maximum threshold
+        reproduced the previously accepted report in 125 of 132 table rows,
+        the remaining 7 differing by at most \SI{4.4}{\cent} purely because
+        additional plucks were recovered.
   \item \texttt{IDMT-SMT-GUITAR\_V2/} in the same directory is an unrelated
         sample library and was not used.
 \end{itemize}
@@ -198,13 +208,13 @@ String & Fender Strat & Guild M-75 & Hoyer M.27 \\
 \centering
 \caption{Detected / labelled / fitted plucks and fret range covered per string.}
 \label{tab:coverage}
-\begin{tabular}{lcccc}
+\begin{tabular}{lccc}
 \toprule
-Instrument & Plucks & Frets covered & Strings complete \\
+Instrument & Plucks & Frets covered & Complete strings \\
 \midrule
-Fender Strat & $445 / 438 / 438$ & 1--21 (2 missing on B) & 5 of 6 \\
-Guild M-75   & $429 / 418 / 418$ & 1--22                 & 6 of 6 \\
-Hoyer M.27   & $421 / 405 / 405$ & 1--22 (one gap each on B, E) & 6 of 6 \\
+Fender Strat & $445 / 438 / 438$ & 1--21 (B: 1--19) & 5 of 6 \\
+Guild M-75   & $429 / 418 / 418$ & 1--22            & 6 of 6 \\
+Hoyer M.27   & $421 / 405 / 405$ & 1--22 (gap at 16 on B, E) & 4 of 6 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -215,7 +225,7 @@ Hoyer M.27   & $421 / 405 / 405$ & 1--22 (one gap each on B, E) & 6 of 6 \\
 
 \paragraph{Fender Stratocaster.}
 Only the D saddle is out of position, and it is badly so: the string is
-sharp by \SIrange{8}{20}{\cent} on every fret, requiring the saddle to move
+sharp by \SIrange{4}{20}{\cent} on every fret, requiring the saddle to move
 \SI{2.19}{\milli\metre} toward the tailpiece.  Every other string is within
 \SI{0.5}{\milli\metre} of correct.  G and B are already excellent
 (RMS \SI{3.7}{\cent} and \SI{2.6}{\cent} before compensation), so this is a
@@ -233,8 +243,9 @@ Three strings need attention and they do not all move the same way.  The high
 E is progressively sharp from fret 16 upward, reaching $+22$\,cent at frets
 20--22, so its saddle must come \emph{forward} by \SI{1.44}{\milli\metre}.
 The low E and D go the other way, flattening to $-16$ and $-19$\,cent, and
-need to move \emph{back} by \SI{0.94} and \SI{1.27}{\milli\metre}.  A, G and
-B are essentially correct (RMS \SI{3.9}, \SI{2.3}, \SI{3.1}{\cent}).
+need to move \emph{back} by \SI{0.94}{\milli\metre} and
+\SI{1.27}{\milli\metre}.  A, G and B are essentially correct
+(RMS \SI{3.9}{\cent}, \SI{2.3}{\cent}, \SI{3.1}{\cent}).
 Because the corrections run in opposite directions this cannot be fixed by a
 uniform bridge rotation.
 
@@ -262,24 +273,32 @@ report_fretking1.{json,csv,plucks.csv}   Fretking reference, scale 648 mm
 \end{verbatim}
 
 \noindent
-\texttt{report\_fretking1.*} lives in the repository root
-(\path{/home/wkolbe/intoationtester/}); the other three were written to
-\path{/tmp/opencode/} and should be moved into the repository alongside it
-before this document is considered final.
+All four report sets live in the repository root, alongside the WAVs in
+\texttt{data/}.  They are derived artefacts: the commands
+below regenerate them.  These four sets are published with the repository;
+\texttt{.gitignore} excludes any other \texttt{report*} output.
 
 \section{Reproduction}
 
 \begin{verbatim}
-cd /home/wkolbe/intoationtester
-bun run <analysis-script> data/FenderStrat_1.wav 648 report_strat_v4
-bun run <analysis-script> data/GuildM75_1.wav   628 report_guild_628
-bun run <analysis-script> data/hoyer1.wav       640 report_hoyer_640 483:904
-bun run <analysis-script> data/fretking1.wav    648 report_fretking1
+# from the repository root
+bun run scripts/analyze-recording.ts \
+    data/FenderStrat_1.wav 648 report_strat_v4
+bun run scripts/analyze-recording.ts \
+    data/GuildM75_1.wav   628 report_guild_628
+bun run scripts/analyze-recording.ts \
+    data/hoyer1.wav       640 report_hoyer_640
+bun run scripts/analyze-recording.ts \
+    data/fretking1.wav    648 report_fretking1
 \end{verbatim}
 
 \noindent
-The fourth argument selects the onset range; \texttt{483:904} isolates the
-Hoyer take inside \texttt{hoyer1.wav} (the first 483 onsets belong to the
-duplicated Fretking take).
+\texttt{scripts/analyze-recording.ts} takes the arguments
+\texttt{WAV SCALE\_MM OUT\_PREFIX [a:b]} and writes
+\texttt{OUT\_PREFIX\{.json,.csv,.plucks.csv\}}.  The optional \texttt{a:b} is
+a half-open global pluck-index range used to isolate one take inside a file
+that holds several.  None of the four commands above needs it: the duplicate
+Fretking take that used to prefix \texttt{hoyer1.wav} has been trimmed away,
+so the whole file is now the Hoyer take.
 
 \end{document}

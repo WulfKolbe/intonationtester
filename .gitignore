@@ -1,7 +1,6 @@
 node_modules/
 dist/
 data/IDMT-SMT-GUITAR*
-data/*.wav
 *.log
 .DS_Store
 report*.json
@@ -14,3 +13,9 @@ docs/*.log
 docs/*.out
 docs/*.toc
 docs/*.pdf
+# published results and documents
+!report_strat_v4.*
+!report_guild_628.*
+!report_hoyer_640.*
+!report_fretking1.*
+!docs/intonation-*.pdf
