@@ -1,0 +1,285 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{siunitx}
+\usepackage{graphicx}
+
+\sisetup{range-phrase = --, range-units = single}
+\DeclareSIUnit{\inch}{in}
+\DeclareSIUnit{\cent}{cent}
+\DeclareSIUnit{\dB}{dB}
+
+\title{Guitar Intonation Diagnosis --- Saddle Compensation Report}
+\author{guitar-intonation}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Three instruments were recorded, analysed with the intonation diagnosis
+pipeline, and diagnosed for static fret--saddle geometry error.  For each
+string the report gives the saddle displacement $\Delta S$ that minimises the
+root-mean-square pitch error across the playable fret range, together with the
+residual error before and after compensation.  All recordings, their scale
+lengths, and their measured open-string tunings are listed so that every figure
+can be traced back to its source file.
+\end{abstract}
+
+\tableofcontents
+
+%==========================================================================
+\section{Instruments, scale lengths and data files}
+\label{sec:data}
+
+All recordings are 2-channel, \SI{48}{\kilo\hertz}, 24-bit WAV files stored in
+the \texttt{data/} directory of the repository
+\path{/home/wkolbe/intoationtester/data/}.
+
+\begin{table}[htbp]
+\centering
+\caption{Recordings used in this report.  Scale lengths as supplied by the
+owner; $\Delta S$ scales linearly with the scale length, so these values are
+required to convert the dimensionless pitch error into a saddle displacement in
+millimetres.}
+\label{tab:files}
+\begin{tabular}{lllll}
+\toprule
+Instrument & Scale length & Duration & File & Role \\
+\midrule
+Fender Stratocaster & \SI{25.5}{\inch} (\SI{648}{\milli\metre}) & \SI{374.7}{\second}
+  & \path{data/FenderStrat_1.wav} & measured \\
+Guild M-75          & \SI{24.75}{\inch} (\SI{628}{\milli\metre}) & \SI{374.7}{\second}
+  & \path{data/GuildM75_1.wav} & measured \\
+Hoyer M.27          & \SI{25.2}{\inch} (\SI{640}{\milli\metre}) & \SI{374.7}{\second}
+  & \path{data/hoyer1.wav} & measured \\
+Fretking            & \SI{25.5}{\inch} (\SI{648}{\milli\metre}) & \SI{217.7}{\second}
+  & \path{data/fretking1.wav} & reference \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+Notes on the files:
+
+\begin{itemize}
+  \item \texttt{FenderStrat\_1.wav}, \texttt{GuildM75\_1.wav} and
+        \texttt{hoyer1.wav} are all \SI{374.73}{\second} long but differ in
+        content; they are independent takes.
+  \item The first \SI{212.5}{\second} of \texttt{hoyer1.wav} is bit-identical
+        to \texttt{fretking1.wav}.  The Hoyer take itself occupies
+        \SIrange{213.8}{370.2}{\second} of that file; the analysis of the
+        Hoyer therefore uses onset indices 483--903.
+  \item \texttt{fretking1.wav} is the reference instrument used to validate the
+        detector: its analysis reproduces the previously accepted report in 125
+        of 132 table rows, the remaining 7 differing by at most
+        \SI{4.4}{\cent} purely because additional plucks were recovered.
+  \item \texttt{IDMT-SMT-GUITAR\_V2/} in the same directory is an unrelated
+        sample library and was not used.
+\end{itemize}
+
+%==========================================================================
+\section{Method}
+\label{sec:method}
+
+Pluck onsets are found from the rise of a \SI{30}{\milli\second} RMS envelope of
+the \SI{45}{\hertz}-high-passed signal.  The detection threshold is
+$0.1$ times the \emph{local} maximum rise over a $\pm\SI{4}{\second}$ window,
+with a refractory period of \SI{0.18}{\second}; using a local rather than a
+global maximum prevents the loudest passage of a take from silencing every
+quieter passage after it.  Plucks are then grouped into one run per string in
+the order 6$\to$1, and within each run the pitch is re-estimated inside that
+string's own range and snapped sequentially to a fret.
+
+For every string the reported error is referenced to that string's own open
+note, so
+\begin{equation}
+  \varepsilon(f) = 1200 \log_2 \frac{f_{\mathrm{meas}}(f)}
+                                        {f_{\mathrm{open}}\, 2^{f/12}}
+  \qquad [\text{cents}],
+\end{equation}
+which is independent of scale length.  The saddle displacement that removes the
+systematic part of $\varepsilon$ is then obtained from the fitted asymptotic
+error and scales linearly with the scale length $L$:
+\begin{equation}
+  \Delta S \;\propto\; L \,\bigl(2^{\varepsilon_\infty/1200} - 1\bigr).
+\end{equation}
+
+\begin{quotation}
+\noindent\textbf{Sign convention.}  $\Delta S > 0$ means the saddle must move
+\emph{toward the tailpiece} (lengthening the speaking length, flattening the
+fretted notes); $\Delta S < 0$ means toward the nut.
+\end{quotation}
+
+%==========================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Measured open-string tuning}
+
+Relative to A440 equal temperament, before any compensation:
+
+\begin{table}[htbp]
+\centering
+\caption{Measured open-string frequencies and their deviation from A440.}
+\label{tab:tuning}
+\begin{tabular}{lccc}
+\toprule
+String & Fender Strat & Guild M-75 & Hoyer M.27 \\
+\midrule
+6 (low E)  & \SI{82.884}{\hertz} ($+10.0$)  & \SI{83.433}{\hertz} ($+21.4$) & \SI{82.277}{\hertz} ($-2.7$) \\
+5 (A)      & \SI{110.720}{\hertz} ($+11.3$) & \SI{110.866}{\hertz} ($+13.6$) & \SI{109.745}{\hertz} ($-4.0$) \\
+4 (D)      & \SI{147.396}{\hertz} ($+6.6$)  & \SI{147.272}{\hertz} ($+5.2$)  & \SI{146.453}{\hertz} ($-4.5$) \\
+3 (G)      & \SI{196.700}{\hertz} ($+6.2$)  & \SI{195.498}{\hertz} ($-4.4$)  & \SI{194.810}{\hertz} ($-10.5$) \\
+2 (B)      & \SI{247.581}{\hertz} ($+4.5$)  & \SI{245.066}{\hertz} ($-13.2$) & \SI{246.038}{\hertz} ($-6.4$) \\
+1 (high E) & \SI{330.140}{\hertz} ($+2.7$)  & \SI{328.755}{\hertz} ($-4.6$)  & \SI{328.882}{\hertz} ($-3.9$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+Deviations are in \si{\cent}.  All three instruments sit within the
+tolerances the labeller accepts ($\pm\SI{60}{\cent}$ per string), so no
+re-tuning was required before analysis; the Fender and Guild are sharp of
+A440, the Hoyer slightly flat.
+
+\subsection{Saddle compensation}
+
+\begin{table}[htbp]
+\centering
+\caption{Required saddle displacement $\Delta S$ in millimetres, per string and
+instrument.  Positive values move the saddle toward the tailpiece.}
+\label{tab:compensation}
+\begin{tabular}{lccc}
+\toprule
+String & Fender Strat & Guild M-75 & Hoyer M.27 \\
+       & \SI{648}{\milli\metre} & \SI{628}{\milli\metre} & \SI{640}{\milli\metre} \\
+\midrule
+6 (low E)  & $-0.07$ & $-0.94$ & $-1.25$ \\
+5 (A)      & $+0.35$ & $-0.06$ & $-1.09$ \\
+4 (D)      & $\mathbf{+2.19}$ & $-1.27$ & $\mathbf{-2.60}$ \\
+3 (G)      & $+0.44$ & $+0.26$ & $\mathbf{-2.04}$ \\
+2 (B)      & $+0.15$ & $+0.14$ & $-0.11$ \\
+1 (high E) & $-0.21$ & $\mathbf{+1.44}$ & $-0.82$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Residual error}
+
+Root-mean-square pitch error across the fitted fret range, before
+$\to$ after applying $\Delta S$:
+
+\begin{table}[htbp]
+\centering
+\caption{Residual RMS pitch error in \si{\cent} before and after
+compensation.}
+\label{tab:rms}
+\begin{tabular}{lccc}
+\toprule
+String & Fender Strat & Guild M-75 & Hoyer M.27 \\
+\midrule
+6 (low E)  & $5.8 \to 5.7$   & $7.3 \to 4.6$   & $8.3 \to 3.7$ \\
+5 (A)      & $6.5 \to 6.2$   & $3.9 \to 3.9$   & $8.1 \to 4.9$ \\
+4 (D)      & $13.5 \to 5.4$  & $9.0 \to 4.6$   & $16.4 \to 5.2$ \\
+3 (G)      & $3.7 \to 2.7$   & $2.3 \to 1.7$   & $14.0 \to 6.8$ \\
+2 (B)      & $2.6 \to 2.5$   & $3.1 \to 3.0$   & $4.6 \to 4.5$ \\
+1 (high E) & $3.6 \to 3.4$   & $10.3 \to 5.5$  & $9.3 \to 7.9$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Coverage}
+
+\begin{table}[htbp]
+\centering
+\caption{Detected / labelled / fitted plucks and fret range covered per string.}
+\label{tab:coverage}
+\begin{tabular}{lcccc}
+\toprule
+Instrument & Plucks & Frets covered & Strings complete \\
+\midrule
+Fender Strat & $445 / 438 / 438$ & 1--21 (2 missing on B) & 5 of 6 \\
+Guild M-75   & $429 / 418 / 418$ & 1--22                 & 6 of 6 \\
+Hoyer M.27   & $421 / 405 / 405$ & 1--22 (one gap each on B, E) & 6 of 6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%==========================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Fender Stratocaster.}
+Only the D saddle is out of position, and it is badly so: the string is
+sharp by \SIrange{8}{20}{\cent} on every fret, requiring the saddle to move
+\SI{2.19}{\milli\metre} toward the tailpiece.  Every other string is within
+\SI{0.5}{\milli\metre} of correct.  G and B are already excellent
+(RMS \SI{3.7}{\cent} and \SI{2.6}{\cent} before compensation), so this is a
+single-saddle problem, not a bridge-geometry problem.  The B string has no
+measurements above fret 19 and the take contains no fret-22 data for any
+string.
+
+The recording holds two passes at very different levels: strings 6--3 are
+played at normal level over \SIrange{0.8}{112.1}{\second}, then strings 2 and
+1 are played roughly \SI{26}{\dB} quieter over
+\SIrange{112.8}{158.4}{\second}.  Both passes are captured.
+
+\paragraph{Guild M-75.}
+Three strings need attention and they do not all move the same way.  The high
+E is progressively sharp from fret 16 upward, reaching $+22$\,cent at frets
+20--22, so its saddle must come \emph{forward} by \SI{1.44}{\milli\metre}.
+The low E and D go the other way, flattening to $-16$ and $-19$\,cent, and
+need to move \emph{back} by \SI{0.94} and \SI{1.27}{\milli\metre}.  A, G and
+B are essentially correct (RMS \SI{3.9}, \SI{2.3}, \SI{3.1}{\cent}).
+Because the corrections run in opposite directions this cannot be fixed by a
+uniform bridge rotation.
+
+\paragraph{Hoyer M.27.}
+The D and G saddles are both far too close to the nut: $-26.2$ and
+$-20.6$\,cent mean over frets 17--22, reaching $-31.6$ and $-39.7$\,cent at
+fret 22, requiring $\Delta S$ of $-2.60$ and $-2.04$\,mm.  Low E and A are
+also flat by about \SI{11}{\cent} at the top of the neck, while B is correct.
+This is a systematic geometry error across the middle of the bridge rather
+than a single misplaced saddle, and it is the worst of the three instruments
+(RMS \SI{16.4}{\cent} on D before compensation).
+
+%==========================================================================
+\section{Generated analysis files}
+\label{sec:outputs}
+
+The pipeline emits three files per run: a JSON summary, the per-string
+$\Delta S$ table as CSV, and a per-pluck CSV.  For this report:
+
+\begin{verbatim}
+report_strat_v4.{json,csv,plucks.csv}    Fender Strat, scale 648 mm
+report_guild_628.{json,csv,plucks.csv}   Guild M-75,   scale 628 mm
+report_hoyer_640.{json,csv,plucks.csv}   Hoyer M.27,   scale 640 mm
+report_fretking1.{json,csv,plucks.csv}   Fretking reference, scale 648 mm
+\end{verbatim}
+
+\noindent
+\texttt{report\_fretking1.*} lives in the repository root
+(\path{/home/wkolbe/intoationtester/}); the other three were written to
+\path{/tmp/opencode/} and should be moved into the repository alongside it
+before this document is considered final.
+
+\section{Reproduction}
+
+\begin{verbatim}
+cd /home/wkolbe/intoationtester
+bun run <analysis-script> data/FenderStrat_1.wav 648 report_strat_v4
+bun run <analysis-script> data/GuildM75_1.wav   628 report_guild_628
+bun run <analysis-script> data/hoyer1.wav       640 report_hoyer_640 483:904
+bun run <analysis-script> data/fretking1.wav    648 report_fretking1
+\end{verbatim}
+
+\noindent
+The fourth argument selects the onset range; \texttt{483:904} isolates the
+Hoyer take inside \texttt{hoyer1.wav} (the first 483 onsets belong to the
+duplicated Fretking take).
+
+\end{document}

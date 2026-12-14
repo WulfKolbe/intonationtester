@@ -1,0 +1,383 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{siunitx}
+\usepackage{graphicx}
+\usepackage[ruled,vlined]{algorithm2e}
+
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+
+\title{Mathematical Formulation of the\\Guitar Intonation Diagnosis Tool}
+\author{guitar-intonation}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document collects the mathematical foundations of a sub-cent guitar
+intonation diagnosis pipeline: zero-phase and causal IIR conditioning,
+dual-timescale envelope segmentation, CMNDF/YIN lag estimation with
+Lanczos-windowed sinc refinement, inharmonicity-aware harmonic verification,
+per-partial pitch-glide modelling, Hua--Sarkar matrix pencil damping
+estimation, and the joint relaxation/amplitude-coupling regressions used to
+separate mechanical plucking bias from static fret--saddle geometry error.
+\end{abstract}
+
+\tableofcontents
+
+%==========================================================================
+\section{Signal conditioning}
+\label{sec:conditioning}
+
+\subsection{Zero-phase high-pass filtering}
+
+Sub-bass rumble is removed with a 2nd-order Butterworth high-pass of
+cutoff $f_c = \SI{45}{\hertz}$ via forward--backward (\texttt{filtfilt})
+application, which cancels phase distortion:
+\begin{equation}
+  y[n] = \mathcal{F}^{-1}\!\bigl\{
+    \bigl|H(e^{j\omega})\bigr|^{2}\, X(e^{j\omega})
+  \bigr\}.
+  \label{eq:filtfilt}
+\end{equation}
+The bilinear-transform design with pre-warping
+$\Omega = \tan(\pi f_c / f_s)$ yields the normalized biquad
+\begin{equation}
+  H(z) = \frac{b_0 + b_1 z^{-1} + b_2 z^{-2}}
+               {1   + a_1 z^{-1} + a_2 z^{-2}},
+\end{equation}
+with Butterworth pole $Q = 1/\sqrt{2}$.
+
+For \emph{onset} detection a \emph{causal} (forward-only) filter is used
+instead: zero-phase filtering pre-rings around sharp pluck transients and
+would trigger detection tens of milliseconds early
+(cf.\ Section~\ref{sec:segmentation}).
+
+\subsection{Dual-timescale RMS envelopes}
+
+For window length $W = \lceil W_{\mathrm{sec}} f_s \rceil$ the trailing
+RMS envelope is
+\begin{equation}
+  e_W[n] = \sqrt{\frac{1}{W}
+    \sum_{m=\max(0,\,n-W+1)}^{n} x[m]^{2}}.
+  \label{eq:rms}
+\end{equation}
+We compute a fast envelope ($W_{\mathrm{fast}} = \SI{5}{ms}$) for transient
+onset and a slow envelope ($W_{\mathrm{slow}} = \SI{25}{ms}$) for
+release gating.
+
+\subsection{Noise floor}
+
+Over the leading silent window of length $N_0$ samples, let
+$\mu = \mathrm{median}\{e_{\mathrm{fast}}[n]\}_{n<N_0}$ and let
+$\sigma = 1.4826 \cdot \mathrm{MAD}$ be the robust Gaussian scale. The
+onset threshold is
+\begin{equation}
+  \theta_{\mathrm{on}} = \mu + \max(6\sigma,\; 10^{-4}),
+  \qquad
+  \theta_{\mathrm{off}} = 0.4\,\theta_{\mathrm{on}}.
+\end{equation}
+
+%==========================================================================
+\section{Note segmentation}
+\label{sec:segmentation}
+
+A Schmitt trigger with hysteresis $(\theta_{\mathrm{on}}, \theta_{\mathrm{off}})$
+partitions the buffer into note segments $[n_{\mathrm{start}}, n_{\mathrm{end}}]$:
+onset when $e_{\mathrm{fast}}$ rises above $\theta_{\mathrm{on}}$; offset when
+both $e_{\mathrm{fast}}$ and $e_{\mathrm{slow}}$ fall below
+$\theta_{\mathrm{off}}$ after a minimum duration of $\SI{80}{ms}$.
+Segments separated by less than $\SI{2}{ms}$ are merged (double-trigger
+guard).
+
+For each segment we extract the initial pluck mechanics
+\begin{align}
+  A_{\mathrm{peak}}
+    &= \max_{n \in [n_{\mathrm{start}},\, n_{\mathrm{start}} + 0.05 f_s]}
+       \lvert x[n]\rvert,
+  \label{eq:apeak}\\
+  E_{\mathrm{attack}}
+    &= \sqrt{\frac{1}{N_a}
+       \sum_{n = n_{\mathrm{start}}}^{n_{\mathrm{start}} + N_a} x[n]^{2}},
+    \qquad N_a = \lceil 0.02 f_s \rceil .
+  \label{eq:eatck}
+\end{align}
+
+%==========================================================================
+\section{Sub-sample pitch estimation}
+\label{sec:pitch}
+
+\subsection{CMNDF / YIN lag search}
+
+On a frame of length $W$ samples spanning at least $2.5$ periods of the
+lowest expected frequency, the squared difference function and its
+cumulative mean normalization are
+\begin{align}
+  d(\tau) &= \sum_{j=0}^{W-\tau-1}
+      \bigl(x[j] - x[j+\tau]\bigr)^{2},
+  \label{eq:d}\\
+  d'(\tau) &=
+    \begin{cases}
+      1, & \tau = 0,\\[4pt]
+      \dfrac{d(\tau)}
+            {\frac{1}{\tau}\sum_{k=1}^{\tau} d(k)},
+      & \tau > 0.
+    \end{cases}
+  \label{eq:cmndf}
+\end{align}
+A fixed comparison length $L = W - \tau_{\max} - 2a - 2$ (with Lanczos
+radius $a$) is used for all lags so that the search is not biased by the
+shrinking overlap of~\eqref{eq:d}.
+
+The integer lag $\tau_0$ is the first local minimum of $d'$ below
+$\theta_{\mathrm{aper}} = 0.15$ inside
+$[\tau_{\min}, \tau_{\max}] = [\lceil f_s/f_{\max}\rceil,
+\lceil f_s/f_{\min}\rceil]$, falling back to the global minimum. Expected
+fret frequency $f_{\mathrm{est}}(n) = f_{\mathrm{open}} 2^{n/12}$ may bound
+the search to $\pm 150$ cents once the open string is known, preventing
+octave jumps.
+
+\subsection{Lanczos-windowed sinc interpolation}
+
+Parabolic interpolation of $d'(\tau)$ is biased at non-integer periods.
+Instead we maximize the normalized cross-correlation
+\begin{equation}
+  R(\tau) = \frac{\sum_{j} x[j]\,\hat{x}(j+\tau)}
+                 {\sqrt{\sum_j x[j]^2 \;\sum_j \hat{x}(j+\tau)^2}},
+  \qquad
+  \hat{x}(t) = \sum_{m = \lfloor t\rfloor - a + 1}^{\lfloor t\rfloor + a}
+      x[m]\, L(t-m),
+  \label{eq:corr}
+\end{equation}
+over $\tau \in [\tau_0 - 0.6,\; \tau_0 + 0.6]$ by golden-section search
+($a = 4$), with the Lanczos kernel
+\begin{equation}
+  L(u) =
+    \begin{cases}
+      1, & u = 0,\\[4pt]
+      \dfrac{a \sin(\pi u)\,\sin(\pi u / a)}{\pi^{2} u^{2}},
+        & 0 < \lvert u\rvert < a,\\[6pt]
+      0, & \lvert u\rvert \ge a.
+    \end{cases}
+  \label{eq:lanczos}
+\end{equation}
+The sub-sample period is $\tau^{*}$, and $f_0 = f_s / \tau^{*}$.
+
+\subsection{Inharmonicity-aware harmonic verification}
+
+Stiff strings stretch partials according to
+\begin{equation}
+  f_k \approx k f_0 \sqrt{1 + B k^{2}},
+  \label{eq:inharmonic}
+\end{equation}
+with inharmonicity coefficient $B \propto L^{-4}$. With Hann window
+$w[n]$ and coherent-gain normalization
+$\kappa = 2\sum w^2 / (\sum w)^2$, the harmonic support ratio is
+\begin{equation}
+  \rho = \min\!\left(
+    1,\;
+    \frac{\kappa \sum_{k=1}^{K}
+      \bigl|X_w(2\pi f_k / f_s)\bigr|^{2}}
+         {\sum_{n} \bigl(x[n] w[n]\bigr)^{2}}
+  \right),
+  \label{eq:support}
+\end{equation}
+with $K = 4$. Low $\rho$ flags sub-harmonic or octave errors;
+$d'(\tau^{*})$ serves as the aperiodicity / confidence measure.
+
+\subsection{Frame record}
+
+Each hop ($H = \SI{5}{ms}$) yields
+\begin{equation}
+  \mathcal{F}_i =
+    \bigl(t_i,\; f_{0,i},\; c_i,\; \rho_i,\; \mathrm{rms}_i,\;
+          d'(\tau^{*}),\; R(\tau^{*})\bigr),
+\end{equation}
+where $c_i = 1200 \log_2(f_{0,i} / f_{\mathrm{target}})$ is the cent
+deviation from a reference pitch.
+
+%==========================================================================
+\section{Per-partial tracking and joint glide fit}
+\label{sec:partials}
+
+\subsection{Partial peak tracking}
+
+Given a coarse seed $\hat{f}_0$ from CMNDF, each partial
+$k = 1,\dots,K$ is localized by maximizing the Hann-windowed DTFT
+magnitude over a one-bin neighbourhood of
+$k \hat{f}_0 \sqrt{1 + B_{\mathrm{guess}} k^2}$, refined by
+golden-section on $f$ (replacing biased log-parabolic bin
+interpolation).
+
+\subsection{Joint stiff-string glide model}
+
+Over relative post-onset time $\Delta t \ge t_{\mathrm{skip}} =
+\SI{20}{ms}$ the partial frequencies obey
+\begin{equation}
+  \hat{\nu}_k(\Delta t) =
+    \nu_{\infty,1}\, k \sqrt{1 + B k^{2}}\;
+    \bigl(1 + \alpha\, e^{-\Delta t / \tau}\bigr).
+  \label{eq:joint}
+\end{equation}
+Parameters $\theta = (\nu_{\infty,1}, B, \alpha, \tau)$ are estimated by
+Levenberg--Marquardt on the magnitude-weighted cost
+\begin{equation}
+  \mathcal{C}(\theta) =
+    \sum_{i} w_i \bigl(
+      \nu_{k_i}(t_i; \theta) - \hat{\nu}_{k_i}(t_i)
+    \bigr)^{2},
+  \qquad
+  w_i \propto \frac{A_{k_i}}{k_i}.
+  \label{eq:cost}
+\end{equation}
+Bounds: $B \in [0, 0.02]$, $\alpha \in [-0.25, 0.5]$,
+$\tau \in [0.02, 8]~\si{s}$, $\nu_{\infty,1} > 10~\si{Hz}$.
+
+\begin{proposition}
+  In the static limit $\alpha \to 0$, $\nu_{\infty,1}$ equals the ideal
+  (inharmonicity-corrected) fundamental, so that fret intonation error
+  against equal temperament is
+  \begin{equation}
+    \varepsilon(n) = 1200\log_2\!\left(
+      \frac{\nu_{\infty,1}(n)}
+           {\nu_{\mathrm{open}}\, 2^{n/12}}
+    \right).
+    \label{eq:cents}
+  \end{equation}
+\end{proposition}
+
+%==========================================================================
+\section{Matrix pencil damping estimation}
+\label{sec:pencil}
+
+For a band-isolated real damped sinusoid
+$y[n] \approx \mathrm{Re}(c\,z_1^{n})$ with
+$z_1 = e^{(-\alpha_d + j\omega_0)}$, the Hua--Sarkar method builds the
+Hankel matrix $\mathbf{Y} \in \mathbb{R}^{(N-L)\times(L+1)}$ with
+$\lfloor N/3 \rfloor \le L \le \lfloor N/2 \rfloor$, truncates the SVD to
+rank $M = 2$, and forms the shifted pencil
+\begin{equation}
+  \mathbf{\Psi} =
+    \bigl(\mathbf{V}_1^{\mathsf H}\mathbf{V}_1\bigr)^{-1}
+    \mathbf{V}_1^{\mathsf H}\mathbf{V}_2,
+\end{equation}
+whose eigenvalues are the poles $z_1, z_1^{*}$. Then
+\begin{equation}
+  \hat{f} = \frac{\theta_z f_s}{2\pi},
+  \qquad
+  \hat{\alpha}_{\mathrm{sec}} = -\frac{\ln\lvert z_1\rvert}{f_s^{-1}}
+    = -f_s \ln\lvert z_1\rvert,
+  \qquad
+  \tau_{\mathrm{amp}} = 1 / \hat{\alpha}_{\mathrm{sec}}.
+\end{equation}
+A least-squares amplitude/phase refit follows, with residual NRMSE used as
+a quality flag. On short windows ($N \approx 200$--$1500$) the estimate
+approaches the Cram\'er--Rao bound at high SNR.
+
+%==========================================================================
+\section{Relaxation and amplitude-coupling models}
+\label{sec:models}
+
+\subsection{Exponential pitch relaxation}
+
+The instantaneous tension increase from string displacement $\xi(t)$ scales
+as $\Delta T \propto \xi^{2}$, producing an exponential glide toward the
+zero-amplitude pitch (after discarding the pick-scrape window
+$t < \SI{15}{ms}$):
+\begin{equation}
+  f_0(t) = f_{\infty} + \Delta f_0\,
+    e^{-(t - t_0)/\tau_f}.
+  \label{eq:relax}
+\end{equation}
+Parameters are fit by damped Gauss--Newton / LM with frame weights
+\begin{equation}
+  w_i = \bigl(1 - d'(\tau^{*})_i\bigr)\,
+        \sqrt{\mathrm{rms}_i}.
+\end{equation}
+
+\subsection{Initial-volume sensitivity}
+
+Across multiple plucks at the same fret, linear regression of the initial
+excursion against squared peak amplitude isolates dynamic sharping from
+static geometry:
+\begin{equation}
+  \Delta f_0(A_{\mathrm{peak}})
+    = \alpha_n\, A_{\mathrm{peak}}^{2} + \beta_n.
+  \label{eq:coupling}
+\end{equation}
+Here $\alpha_n$ captures mechanical action / aggressive-attack bias, while
+$\beta_n$ and $f_{\infty}(n)$ carry the saddle--fret geometry error that
+intonation adjustment must correct.
+
+\subsection{Equal-temperament reference}
+
+\begin{equation}
+  f_{\mathrm{target}}(n) = f_{\mathrm{open}}\, 2^{n/12},
+  \qquad
+  \varepsilon(n) = 1200 \log_2
+    \frac{f_{\infty}(n)}{f_{\mathrm{target}}(n)}
+    \;\text{cents}.
+  \label{eq:et}
+\end{equation}
+
+%==========================================================================
+\section{Summary of tunable constants}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lll}
+\toprule
+Symbol & Value & Meaning \\
+\midrule
+$f_c$ & \SI{45}{Hz} & high-pass cutoff \\
+$W_{\mathrm{fast}}$ & \SI{5}{ms} & onset RMS window \\
+$W_{\mathrm{slow}}$ & \SI{25}{ms} & release RMS window \\
+$\theta_{\mathrm{aper}}$ & 0.15 & CMNDF threshold \\
+$a$ & 4 & Lanczos radius \\
+$H$ & \SI{5}{ms} & frame hop \\
+$W$ & $\ge 2.5\,f_s/f_{\min}$ & frame length (default \SI{32}{ms}) \\
+$B_0$ & $10^{-4}$ & initial inharmonicity guess \\
+$t_{\mathrm{skip}}$ & \SI{20}{ms} & pick-scrape discard \\
+$K$ & 4 & harmonics in support check \\
+\bottomrule
+\end{tabular}
+\caption{Default algorithm constants.}
+\label{tab:constants}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{yin}
+A.~de~Cheveign\'e and H.~Kawahara,
+``YIN, a fundamental frequency estimator for speech and music,''
+\emph{J. Acoust. Soc. Am.}, vol.~111, no.~4, pp.~1917--1930, 2002.
+
+\bibitem{hua}
+Y.~Hua and T.~K. Sarkar,
+``Matrix pencil method for estimating parameters of exponentially
+damped/undamped sinusoids in noise,''
+\emph{IEEE Trans. Acoust. Speech Signal Process.}, vol.~38, no.~5,
+pp.~814--824, 1990.
+
+\bibitem{dafx09}
+S.~Lee, J.~O. Smith, J.~Abel, and J.~Berners,
+``A model for fundamental frequency and its application to pitch shift
+of plucked string tones,''
+in \emph{Proc. DAFx}, 2009.
+
+\bibitem{smithstrings}
+J.~O. Smith III,
+``Simple strings,'' in \emph{Physical Audio Signal Processing},
+2010. [Online]. Available: https://ccrma.stanford.edu/~jos/
+
+\bibitem{abel}
+J.~Abel and J.~O. Smith,
+``Robust, low-latency, multi-pitch tracking,''
+in \emph{Proc. DAFx}, 2006.
+\end{thebibliography}
+
+\end{document}

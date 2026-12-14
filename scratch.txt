@@ -1,0 +1,4 @@
+bun run src/cli.ts analyze data/intonation_EVHA_1.wav 
+fret 0: f=93.0171 Hz (f_inf=93.0171, med=92.9862, asymptote), cents=0.00, tau=0.015 s, glide_alpha=-0.0338, rmse=3.407¢
+wrote report.json, report.csv, report.tex
+

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+data/
+*.log
+.DS_Store
+report*.json
+report*.csv
+report*.tex
+segments.json
+frames.csv
+docs/*.aux
+docs/*.log
+docs/*.out
+docs/*.toc
+docs/*.pdf
