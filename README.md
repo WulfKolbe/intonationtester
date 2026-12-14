@@ -10,6 +10,30 @@ parsing, IIR filtering, YIN/CMNDF pitch estimation, Lanczos sinc refinement,
 Hua–Sarkar matrix pencil, and Levenberg–Marquardt fits are all implemented
 in pure TS and unit-tested against analytical ground truths.
 
+## Summary
+
+Record a guitar string by string, plucking each fret in turn, and this
+command-line tool tells you how well the instrument plays in tune and how far
+to move each saddle to improve it:
+
+1. **Find the notes** – split the WAV recording into individual plucks.
+2. **Measure the pitch** – follow each note's frequency while it decays. A
+   plucked string starts slightly sharp and then settles, so the tool estimates
+   the settled pitch as well as the initial glide.
+3. **Compare** – express each fretted note's error in cents against equal
+   temperament, relative to the measured open string.
+4. **Recommend** – calculate the saddle move per string, in millimetres, that
+   minimises the overall error, and write the results as JSON, CSV and LaTeX.
+
+More detail:
+
+- [`docs/intonation-math.tex`](docs/intonation-math.tex) – the full mathematics
+- [`docs/intonation-report.tex`](docs/intonation-report.tex) – measurements and
+  saddle recommendations for real guitars
+- [`RECORDING.md`](RECORDING.md) – how to record a guitar for analysis
+- [`data/trimmed/`](data/trimmed) – the guitar recordings (mono, 24-bit, 48 kHz,
+  silence at the start and end removed)
+
 ## Pipeline
 
 ```text
@@ -251,3 +275,7 @@ pdflatex docs/intonation-math.tex
 ## License
 
 MIT
+
+---
+
+All code and calculation performed by Opencode running MiMo-V2.6-Flash for free.
