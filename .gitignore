@@ -1,5 +1,7 @@
 node_modules/
 dist/
+build/tw/
+build/__pycache__/
 data/IDMT-SMT-GUITAR*
 *.log
 .DS_Store

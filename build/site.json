@@ -1,0 +1,11 @@
+{
+ "title": "Guitar intonation",
+ "subtitle": "How well a guitar plays in tune, and how far to move each saddle",
+ "repository": "https://github.com/WulfKolbe/intonationtester/blob/main/",
+ "default": "wiki/README.md",
+ "pages": ["README.md", "RECORDING.md", "wiki/README.md"],
+ "documents": [
+  {"key": "report", "tex": "docs/intonation-report.tex", "tag": "Intonation report"},
+  {"key": "math", "tex": "docs/intonation-math.tex", "tag": "Mathematics"}
+ ]
+}

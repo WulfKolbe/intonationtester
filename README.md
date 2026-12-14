@@ -27,6 +27,8 @@ to move each saddle to improve it:
 
 More detail:
 
+- [`index.html`](index.html) – report and mathematics as one offline wiki: download it
+  and open it in a browser, or read the same pages [here](wiki/README.md)
 - [`docs/intonation-math.pdf`](docs/intonation-math.pdf) – the full mathematics
   ([LaTeX](docs/intonation-math.tex))
 - [`docs/intonation-report.pdf`](docs/intonation-report.pdf) – measurements and
@@ -241,6 +243,8 @@ guitar-intonation/
 │   ├── analysis/fretting-physics.ts
 │   ├── analysis/rough-scan.ts
 │   └── output/report.ts
+├── wiki/                     # the documents as Markdown pages, generated from docs/*.tex
+├── build/                    # builds wiki/ and index.html, see build/README.md
 └── tests/
     ├── wav-parser.test.ts
     ├── segmentation.test.ts

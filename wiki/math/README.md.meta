@@ -1,0 +1,5 @@
+title: wiki/math/README.md
+type: text/markdown
+caption: Mathematical Formulation of the Guitar Intonation Diagnosis Tool
+tags: wiki Mathematics overview
+source-path: docs/intonation-math.tex
