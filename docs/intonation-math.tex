@@ -58,29 +58,30 @@ instead: zero-phase filtering pre-rings around sharp pluck transients and
 would trigger detection tens of milliseconds early
 (cf.\ Section~\ref{sec:segmentation}).
 
-\subsection{Dual-timescale RMS envelopes}
+\subsection{RMS envelope}
 
 For window length $W = \lceil W_{\mathrm{sec}} f_s \rceil$ the trailing
 RMS envelope is
 \begin{equation}
-  e_W[n] = \sqrt{\frac{1}{W}
+  e_W[n] = \sqrt{\frac{1}{\min(n+1,\,W)}
     \sum_{m=\max(0,\,n-W+1)}^{n} x[m]^{2}}.
   \label{eq:rms}
 \end{equation}
 We compute a fast envelope ($W_{\mathrm{fast}} = \SI{5}{ms}$) for transient
-onset and a slow envelope ($W_{\mathrm{slow}} = \SI{25}{ms}$) for
-release gating.
+onset and release gating.
 
 \subsection{Noise floor}
 
 Over the leading silent window of length $N_0$ samples, let
 $\mu = \mathrm{median}\{e_{\mathrm{fast}}[n]\}_{n<N_0}$ and let
 $\sigma = 1.4826 \cdot \mathrm{MAD}$ be the robust Gaussian scale. The
-onset threshold is
+noise gate and global peak-relative Schmitt thresholds are
 \begin{equation}
-  \theta_{\mathrm{on}} = \mu + \max(6\sigma,\; 10^{-4}),
+  g_{\mathrm{noise}} = \mu + \max(6\sigma,\; 10^{-4}),
   \qquad
-  \theta_{\mathrm{off}} = 0.4\,\theta_{\mathrm{on}}.
+  \theta_{\mathrm{on}} = \max\!\bigl(g_{\mathrm{noise}},\; 0.10\,\max_n e_{\mathrm{fast}}[n]\bigr),
+  \qquad
+  \theta_{\mathrm{off}} = \max\!\bigl(0.5\,g_{\mathrm{noise}},\; 0.05\,e_{\mathrm{note,peak}}\bigr).
 \end{equation}
 
 %==========================================================================
@@ -90,20 +91,23 @@ onset threshold is
 A Schmitt trigger with hysteresis $(\theta_{\mathrm{on}}, \theta_{\mathrm{off}})$
 partitions the buffer into note segments $[n_{\mathrm{start}}, n_{\mathrm{end}}]$:
 onset when $e_{\mathrm{fast}}$ rises above $\theta_{\mathrm{on}}$; offset when
-both $e_{\mathrm{fast}}$ and $e_{\mathrm{slow}}$ fall below
-$\theta_{\mathrm{off}}$ after a minimum duration of $\SI{80}{ms}$.
-Segments separated by less than $\SI{2}{ms}$ are merged (double-trigger
-guard).
+$e_{\mathrm{fast}}$ stays below $\theta_{\mathrm{off}}$ for a release-hold
+interval of $\SI{30}{ms}$ after a minimum duration of $\SI{80}{ms}$.
+Segments separated by less than $\SI{5}{ms}$ are merged (double-trigger
+guard).  (For fast multi-string takes in \texttt{scripts/analyze-recording.ts},
+onsets are instead located from positive rises of a $\SI{30}{ms}$ RMS envelope
+above $0.1\times$ the local $\pm\SI{4}{s}$ maximum rise with a $\SI{0.18}{s}$
+refractory period.)
 
 For each segment we extract the initial pluck mechanics
 \begin{align}
   A_{\mathrm{peak}}
-    &= \max_{n \in [n_{\mathrm{start}},\, n_{\mathrm{start}} + 0.05 f_s]}
+    &= \max_{n \in [n_{\mathrm{start}},\, n_{\mathrm{start}} + 0.05 f_s)}
        \lvert x[n]\rvert,
   \label{eq:apeak}\\
   E_{\mathrm{attack}}
     &= \sqrt{\frac{1}{N_a}
-       \sum_{n = n_{\mathrm{start}}}^{n_{\mathrm{start}} + N_a} x[n]^{2}},
+       \sum_{n = n_{\mathrm{start}}}^{n_{\mathrm{start}} + N_a - 1} x[n]^{2}},
     \qquad N_a = \lceil 0.02 f_s \rceil .
   \label{eq:eatck}
 \end{align}
@@ -115,10 +119,11 @@ For each segment we extract the initial pluck mechanics
 \subsection{CMNDF / YIN lag search}
 
 On a frame of length $W$ samples spanning at least $2.5$ periods of the
-lowest expected frequency, the squared difference function and its
-cumulative mean normalization are
+lowest expected frequency, the squared difference function with fixed
+comparison length $L = W - \tau_{\max} - 2a - 2$ (where $a$ is the Lanczos
+radius) and its cumulative mean normalization~\cite{yin} are
 \begin{align}
-  d(\tau) &= \sum_{j=0}^{W-\tau-1}
+  d(\tau) &= \sum_{j=0}^{L-1}
       \bigl(x[j] - x[j+\tau]\bigr)^{2},
   \label{eq:d}\\
   d'(\tau) &=
@@ -130,9 +135,8 @@ cumulative mean normalization are
     \end{cases}
   \label{eq:cmndf}
 \end{align}
-A fixed comparison length $L = W - \tau_{\max} - 2a - 2$ (with Lanczos
-radius $a$) is used for all lags so that the search is not biased by the
-shrinking overlap of~\eqref{eq:d}.
+Using a fixed comparison length $L$ for all lags ensures that the lag
+search is not biased by shrinking overlap.
 
 The integer lag $\tau_0$ is the first local minimum of $d'$ below
 $\theta_{\mathrm{aper}} = 0.15$ inside
@@ -170,12 +174,13 @@ The sub-sample period is $\tau^{*}$, and $f_0 = f_s / \tau^{*}$.
 
 \subsection{Inharmonicity-aware harmonic verification}
 
-Stiff strings stretch partials according to
+Stiff strings stretch partials according to~\cite{smithstrings}
 \begin{equation}
   f_k \approx k f_0 \sqrt{1 + B k^{2}},
   \label{eq:inharmonic}
 \end{equation}
-with inharmonicity coefficient $B \propto L^{-4}$. With Hann window
+with inharmonicity coefficient $B = \pi^2 E I / (T L^2) \propto L^{-2}$ at
+fixed tension $T$ along a fretted string. With Hann window
 $w[n]$ and coherent-gain normalization
 $\kappa = 2\sum w^2 / (\sum w)^2$, the harmonic support ratio is
 \begin{equation}
@@ -217,7 +222,7 @@ interpolation).
 \subsection{Joint stiff-string glide model}
 
 Over relative post-onset time $\Delta t \ge t_{\mathrm{skip}} =
-\SI{20}{ms}$ the partial frequencies obey
+\SI{20}{ms}$ the partial frequencies obey~\cite{dafx09}
 \begin{equation}
   \hat{\nu}_k(\Delta t) =
     \nu_{\infty,1}\, k \sqrt{1 + B k^{2}}\;
@@ -257,16 +262,18 @@ $\tau \in [0.02, 8]~\si{s}$, $\nu_{\infty,1} > 10~\si{Hz}$.
 
 For a band-isolated real damped sinusoid
 $y[n] \approx \mathrm{Re}(c\,z_1^{n})$ with
-$z_1 = e^{(-\alpha_d + j\omega_0)}$, the Hua--Sarkar method builds the
+$z_1 = e^{(-\alpha_d + j\omega_0)}$, the Hua--Sarkar method~\cite{hua} builds the
 Hankel matrix $\mathbf{Y} \in \mathbb{R}^{(N-L)\times(L+1)}$ with
-$\lfloor N/3 \rfloor \le L \le \lfloor N/2 \rfloor$, truncates the SVD to
-rank $M = 2$, and forms the shifted pencil
+$\lfloor N/3 \rfloor \le L \le \lfloor N/2 \rfloor$, truncates the SVD
+$\mathbf{Y} = \mathbf{U}\mathbf{\Sigma}\mathbf{V}^{\mathsf T}$ to rank $M = 2$,
+and forms the shifted pencil from $\mathbf{V}_1$ (rows $0,\dots,L-1$ of
+$\mathbf{V}_{:,1:2}$) and $\mathbf{V}_2$ (rows $1,\dots,L$):
 \begin{equation}
   \mathbf{\Psi} =
-    \bigl(\mathbf{V}_1^{\mathsf H}\mathbf{V}_1\bigr)^{-1}
-    \mathbf{V}_1^{\mathsf H}\mathbf{V}_2,
+    \bigl(\mathbf{V}_1^{\mathsf T}\mathbf{V}_1\bigr)^{-1}
+    \mathbf{V}_1^{\mathsf T}\mathbf{V}_2,
 \end{equation}
-whose eigenvalues are the poles $z_1, z_1^{*}$. Then
+whose eigenvalues are the poles $z_1, z_1^{*}$. Writing $\theta_z = \lvert\arg(z_1)\rvert$,
 \begin{equation}
   \hat{f} = \frac{\theta_z f_s}{2\pi},
   \qquad
@@ -297,8 +304,12 @@ $t < \SI{15}{ms}$):
 Parameters are fit by damped Gauss--Newton / LM with frame weights
 \begin{equation}
   w_i = \bigl(1 - d'(\tau^{*})_i\bigr)\,
-        \sqrt{\mathrm{rms}_i}.
+        \sqrt{\mathrm{rms}_i},
 \end{equation}
+discarding quiet release-tail frames ($\mathrm{rms}_i < 0.1\,\max_j \mathrm{rms}_j$)
+when at least 6 active frames remain. When the asymptote is ill-conditioned
+($\tau_f \ge 0.9\,\tau_{\max}$ or $\mathrm{RMSE} \ge \SI{5}{\cent}$), the
+weighted median pitch across the active frames is used instead.
 
 \subsection{Initial-volume sensitivity}
 
@@ -374,10 +385,10 @@ J.~O. Smith III,
 ``Simple strings,'' in \emph{Physical Audio Signal Processing},
 2010. [Online]. Available: https://ccrma.stanford.edu/~jos/
 
-\bibitem{abel}
-J.~Abel and J.~O. Smith,
-``Robust, low-latency, multi-pitch tracking,''
-in \emph{Proc. DAFx}, 2006.
+\bibitem{french}
+R.~M. French,
+\emph{Engineering the Guitar: Theory and Practice}.
+Springer, 2009.
 \end{thebibliography}
 
 \end{document}

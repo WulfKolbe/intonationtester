@@ -155,6 +155,126 @@ function eigenvalues2x2Real(a: number, b: number, c: number, d: number): [Comple
   ];
 }
 
+function orthonormalizeColumns(cols: Float64Array[], rows: number): void {
+  const k = cols.length;
+  for (let j = 0; j < k; j++) {
+    const col = cols[j]!;
+    // Two-pass Modified Gram-Schmidt for numerical stability
+    for (let pass = 0; pass < 2; pass++) {
+      for (let i = 0; i < j; i++) {
+        const prev = cols[i]!;
+        let dot = 0.0;
+        for (let r = 0; r < rows; r++) dot += col[r]! * prev[r]!;
+        for (let r = 0; r < rows; r++) col[r]! -= dot * prev[r]!;
+      }
+    }
+    let normSq = 0.0;
+    for (let r = 0; r < rows; r++) normSq += col[r]! * col[r]!;
+    const norm = Math.sqrt(normSq);
+    if (norm > 1e-18) {
+      const inv = 1.0 / norm;
+      for (let r = 0; r < rows; r++) col[r]! *= inv;
+    } else {
+      // Fallback unit vector orthogonal to earlier columns
+      col.fill(0);
+      col[j % rows] = 1.0;
+      for (let i = 0; i < j; i++) {
+        const prev = cols[i]!;
+        let dot = 0.0;
+        for (let r = 0; r < rows; r++) dot += col[r]! * prev[r]!;
+        for (let r = 0; r < rows; r++) col[r]! -= dot * prev[r]!;
+      }
+      let n2 = 0.0;
+      for (let r = 0; r < rows; r++) n2 += col[r]! * col[r]!;
+      const inv = 1.0 / Math.max(1e-18, Math.sqrt(n2));
+      for (let r = 0; r < rows; r++) col[r]! *= inv;
+    }
+  }
+}
+
+/**
+ * Deterministic block subspace iteration for the top-k singular values and
+ * right singular vectors of a large real m x n matrix Y.
+ */
+function truncatedSvdSubspace(
+  Y: Float64Array[],
+  m: number,
+  n: number,
+  kTarget = 6,
+  iters = 10
+): { s: Float64Array; V: Float64Array[] } {
+  const k = Math.min(kTarget, m, n);
+  const Qcols: Float64Array[] = Array.from({ length: k }, (_, j) => {
+    const v = new Float64Array(n);
+    for (let c = 0; c < n; c++) {
+      // Deterministic broadband seed across frequencies
+      v[c] = Math.sin(0.37 * (j + 1) * (c + 1) + 0.013 * c * c + j * 1.1);
+    }
+    return v;
+  });
+  orthonormalizeColumns(Qcols, n);
+
+  const Pcols: Float64Array[] = Array.from({ length: k }, () => new Float64Array(m));
+
+  for (let it = 0; it < iters; it++) {
+    // P = Y * Q
+    for (let j = 0; j < k; j++) Pcols[j]!.fill(0);
+    for (let r = 0; r < m; r++) {
+      const yRow = Y[r]!;
+      for (let j = 0; j < k; j++) {
+        const qCol = Qcols[j]!;
+        let sum = 0.0;
+        for (let c = 0; c < n; c++) sum += yRow[c]! * qCol[c]!;
+        Pcols[j]![r] = sum;
+      }
+    }
+    orthonormalizeColumns(Pcols, m);
+
+    // Q = Y^T * P
+    for (let j = 0; j < k; j++) Qcols[j]!.fill(0);
+    for (let r = 0; r < m; r++) {
+      const yRow = Y[r]!;
+      for (let j = 0; j < k; j++) {
+        const pVal = Pcols[j]![r]!;
+        if (pVal === 0) continue;
+        const qCol = Qcols[j]!;
+        for (let c = 0; c < n; c++) qCol[c]! += yRow[c]! * pVal;
+      }
+    }
+    orthonormalizeColumns(Qcols, n);
+  }
+
+  // B = Y * Q (m x k), then exact Jacobi SVD on the skinny m x k matrix
+  const B: Float64Array[] = Array.from({ length: m }, (_, r) => {
+    const yRow = Y[r]!;
+    const bRow = new Float64Array(k);
+    for (let j = 0; j < k; j++) {
+      const qCol = Qcols[j]!;
+      let sum = 0.0;
+      for (let c = 0; c < n; c++) sum += yRow[c]! * qCol[c]!;
+      bRow[j] = sum;
+    }
+    return bRow;
+  });
+
+  const { s, V: Vk } = thinSvdReal(B, m, k);
+
+  // V = Q * Vk (n x k)
+  const V: Float64Array[] = Array.from({ length: n }, (_, c) => {
+    const vRow = new Float64Array(k);
+    for (let j = 0; j < k; j++) {
+      let sum = 0.0;
+      for (let p = 0; p < k; p++) {
+        sum += Qcols[p]![c]! * Vk[p]![j]!;
+      }
+      vRow[j] = sum;
+    }
+    return vRow;
+  });
+
+  return { s, V };
+}
+
 /**
  * Estimates frequency and exponential amplitude damping of a single
  * band-isolated real partial over a short window (Hua–Sarkar, rank M=2).
@@ -184,7 +304,8 @@ export function estimatePartialMatrixPencil(
     return rowArr;
   });
 
-  const { s, V } = thinSvdReal(Y, rows, cols);
+  const { s, V } =
+    cols <= 32 ? thinSvdReal(Y, rows, cols) : truncatedSvdSubspace(Y, rows, cols);
 
   const M = 2;
   if (cols < M) {

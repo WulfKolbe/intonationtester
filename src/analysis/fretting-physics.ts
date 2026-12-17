@@ -176,9 +176,12 @@ export function predictDeltaSMm(
 ): number {
   const fretted = frets.filter((n) => n >= 1);
   if (fretted.length === 0) throw new Error("need frets >= 1");
+  // Fret 0 is tuned to reference pitch, so its static bending offset is
+  // already absorbed into the open-string tuning.
+  const openCents = predictFretCents(p, 0).totalCents;
   const points = fretted.map((n) => ({
     fret: n,
-    centsError: predictFretCents(p, n).totalCents,
+    centsError: predictFretCents(p, n).totalCents - openCents,
   }));
   return fitDeltaSMm(points, p.scaleLengthMm);
 }

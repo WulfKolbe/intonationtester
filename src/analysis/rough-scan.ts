@@ -101,10 +101,24 @@ export interface ScanOptions {
   readonly structureMaxHz?: number;
 }
 
-function median(values: readonly number[]): number {
+function weightedMedian(
+  values: readonly number[],
+  weights: readonly number[]
+): number {
   if (values.length === 0) return NaN;
-  const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.floor(sorted.length / 2)]!;
+  const idx = Array.from({ length: values.length }, (_, i) => i).sort(
+    (a, b) => values[a]! - values[b]!
+  );
+  let totalW = 0;
+  for (let i = 0; i < idx.length; i++) totalW += weights[i]!;
+  if (totalW <= 0) return values[idx[Math.floor(idx.length / 2)]!]!;
+  const half = 0.5 * totalW;
+  let cum = 0;
+  for (const i of idx) {
+    cum += weights[i]!;
+    if (cum >= half) return values[i]!;
+  }
+  return values[idx[idx.length - 1]!]!;
 }
 
 /**
@@ -309,6 +323,12 @@ export function structureFromPitch(
   return { labels, openReferencesHz, warnings };
 }
 
+function median(values: readonly number[]): number {
+  if (values.length === 0) return NaN;
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)]!;
+}
+
 /** Median f0 over quality frames of one note slice (NaN if not enough). */
 export function roughF0Hz(
   samples: Float64Array,
@@ -347,7 +367,16 @@ export function roughF0Hz(
     (f) => f.aperiodicity < maxAperiodicity && f.harmonicSupport >= minHarmonicSupport
   );
   if (good.length < minFrames) return NaN;
-  return median(good.map((f) => f.f0Hz));
+  let maxRms = 0;
+  for (const f of good) {
+    if (f.rmsAmplitude > maxRms) maxRms = f.rmsAmplitude;
+  }
+  const active = good.filter((f) => f.rmsAmplitude >= 0.1 * maxRms);
+  const chosen = active.length >= minFrames ? active : good;
+  return weightedMedian(
+    chosen.map((f) => f.f0Hz),
+    chosen.map((f) => Math.max(0.05, 1 - f.aperiodicity) * Math.sqrt(Math.max(1e-6, f.rmsAmplitude)))
+  );
 }
 
 /**

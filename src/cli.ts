@@ -35,6 +35,8 @@ interface Args {
   readonly flags: Map<string, string>;
 }
 
+const BOOLEAN_FLAGS = new Set(["sequential", "rational-weight", "help"]);
+
 function parseArgs(argv: string[]): Args {
   const command = argv[0] ?? "help";
   const positional: string[] = [];
@@ -44,7 +46,7 @@ function parseArgs(argv: string[]): Args {
     if (a.startsWith("--")) {
       const key = a.slice(2);
       const next = argv[i + 1];
-      if (next !== undefined && !next.startsWith("--")) {
+      if (!BOOLEAN_FLAGS.has(key) && next !== undefined && !next.startsWith("--")) {
         flags.set(key, next);
         i++;
       } else {

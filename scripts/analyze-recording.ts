@@ -151,8 +151,14 @@ for (let idx = RANGE_LO; idx < Math.min(RANGE_HI, onsets.length); idx++) {
   const start = onsets[idx]!;
   const nextOnset = idx + 1 < onsets.length ? onsets[idx + 1]! : Math.min(x.length, start + Math.round(2 * sr));
   // a gap > 1 s means a take boundary or the end of the file: don't let the
-  // slice swallow the break (or the next take)
-  const end = nextOnset - start > sr ? start + Math.round(0.6 * sr) : nextOnset;
+  // slice swallow the break (or the next take). Otherwise trim 20 ms before
+  // nextOnset so the next pluck's attack cannot bleed into the trailing frame.
+  const rawEnd = nextOnset - start > sr ? start + Math.round(0.6 * sr) : nextOnset;
+  const guard = Math.round(0.02 * sr);
+  const end =
+    rawEnd === nextOnset && nextOnset - start > Math.round(0.12 * sr)
+      ? nextOnset - guard
+      : rawEnd;
   let peak = 0;
   const peakEnd = Math.min(end, start + Math.round(0.05 * sr));
   for (let i = start; i < peakEnd; i++) {

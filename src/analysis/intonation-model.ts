@@ -58,6 +58,8 @@ export function fitPitchRelaxation(
     maxAperiodicity?: number;
     /** Drop frames with harmonic support below this (default 0.5). */
     minHarmonicSupport?: number;
+    /** Drop tail frames quieter than this fraction of peak RMS (default 0.1). */
+    minRelativeRms?: number;
     /** Upper bound on tau — guitar tension relaxation is ≪ 1 s (default 2 s). */
     maxTauSec?: number;
   } = {}
@@ -67,6 +69,7 @@ export function fitPitchRelaxation(
     maxIterations = 100,
     maxAperiodicity = 0.15,
     minHarmonicSupport = 0.5,
+    minRelativeRms = 0.1,
     maxTauSec = 2.0,
   } = options;
 
@@ -80,11 +83,24 @@ export function fitPitchRelaxation(
       f.timeSec - t0Raw >= skipInitialSec
   );
 
+  // Drop quiet release/inter-pluck tail frames (>20 dB below peak RMS) when
+  // enough active sustain frames remain; avoids finger-lift pitch drops.
+  if (minRelativeRms > 0 && valid.length >= 6) {
+    let maxRms = 0;
+    for (const f of valid) {
+      if (f.rmsAmplitude > maxRms) maxRms = f.rmsAmplitude;
+    }
+    const rmsFloor = minRelativeRms * maxRms;
+    const active = valid.filter((f) => f.rmsAmplitude >= rmsFloor);
+    if (active.length >= 6) {
+      valid = active;
+    }
+  }
+
   // Robust outlier rejection: drop frames far from the weighted median f0
   // (attack/release transients otherwise poison the nonlinear fit).
   if (valid.length >= 8) {
-    const sortedF = [...valid].sort((a, b) => a.f0Hz - b.f0Hz);
-    const medianF = sortedF[Math.floor(sortedF.length / 2)]!.f0Hz;
+    const medianF = weightedMedianHz(valid);
     const outlierCents = 60;
     valid = valid.filter(
       (f) => Math.abs(1200 * Math.log2(f.f0Hz / medianF)) < outlierCents
@@ -231,9 +247,8 @@ export function fitPitchRelaxation(
   }
   const rmseCents = Math.sqrt(sumSq / n);
 
-  // Robust median pitch from the (already outlier-filtered) frames
-  const sortedY = Float64Array.from(y).sort();
-  const fMedianHz = sortedY[Math.floor(n / 2)]!;
+  // Robust weighted median pitch from the (already outlier-filtered) frames
+  const fMedianHz = weightedMedianArrays(y, w);
 
   // Asymptote is reliable only when tau is interior to its bound and the
   // fit residual is small; otherwise the extrapolation to t→∞ is
@@ -254,6 +269,36 @@ export function fitPitchRelaxation(
     fIntonationHz: asymptoteReliable ? fInf : fMedianHz,
     asymptoteReliable,
   };
+}
+
+function weightedMedianHz(frames: readonly PitchFrame[]): number {
+  const n = frames.length;
+  const y = new Float64Array(n);
+  const w = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const f = frames[i]!;
+    y[i] = f.f0Hz;
+    w[i] = Math.max(0.05, 1 - f.aperiodicity) * Math.sqrt(Math.max(1e-6, f.rmsAmplitude));
+  }
+  return weightedMedianArrays(y, w);
+}
+
+function weightedMedianArrays(values: Float64Array, weights: Float64Array): number {
+  const n = values.length;
+  const idx = Array.from({ length: n }, (_, i) => i).sort(
+    (a, b) => values[a]! - values[b]!
+  );
+  let totalW = 0;
+  for (let i = 0; i < n; i++) totalW += weights[i]!;
+  if (totalW <= 0) return values[idx[Math.floor(n / 2)]!]!;
+  const half = 0.5 * totalW;
+  let cum = 0;
+  for (let k = 0; k < n; k++) {
+    const i = idx[k]!;
+    cum += weights[i]!;
+    if (cum >= half) return values[i]!;
+  }
+  return values[idx[n - 1]!]!;
 }
 
 function solve3x3(

@@ -33,8 +33,17 @@ describe("soloDeltaSMm", () => {
   test("sharp note needs positive ΔS (lengthen)", () => {
     const d = soloDeltaSMm(L0, 12, 10);
     expect(d).toBeGreaterThan(0);
-    // At fret 12, L0/2 = 323.85 mm; 10 ¢ → factor 2^(10/1200)−1 ≈ 0.00193
-    expect(d).toBeCloseTo((L0 / 2) * (Math.pow(2, 10 / 1200) - 1), 9);
+    // With open-string retuning at fret 12 (L12 = L0/2):
+    // (1 + ΔS/(L0/2)) / (1 + ΔS/L0) = k  ⇒  ΔS = L0·(k − 1)/(2 − k)
+    const k = Math.pow(2, 10 / 1200);
+    expect(d).toBeCloseTo((L0 * (k - 1)) / (2 - k), 9);
+  });
+
+  test("retuning open string matches Mersenne length ratio", () => {
+    const d = soloDeltaSMm(L0, 7, 12);
+    const l7 = unfrettedLengthMm(L0, 7);
+    const ratioAfter = ((L0 + d) / (l7 + d)) / Math.pow(2, 7 / 12);
+    expect(12 + 1200 * Math.log2(ratioAfter)).toBeCloseTo(0, 9);
   });
 
   test("flat note needs negative ΔS (shorten)", () => {
@@ -58,19 +67,19 @@ describe("computeSaddleCompensation", () => {
     expect(() => computeSaddleCompensation([{ fret: 5, centsError: 1 }], 0)).toThrow();
   });
 
-  test("uniform sharp errors → ΔS near the fret-12 solo value", () => {
-    // +10 ¢ at every fretted note: LS optimum should be close to solo at mid frets
-    const errors = Array.from({ length: 13 }, (_, i) => ({
-      fret: i + 1,
-      centsError: 10,
-    }));
+  test("ideal saddle error (1200·log2((1+δ/Ln)/(1+δ/L0))) → recovers δ", () => {
+    const trueOffset = 2.0; // saddle too far forward by 2 mm (frets sharp)
+    const errors = Array.from({ length: 15 }, (_, i) => {
+      const fret = i + 1;
+      const ln = unfrettedLengthMm(L0, fret);
+      return {
+        fret,
+        centsError: 1200 * Math.log2((1 + trueOffset / ln) / (1 + trueOffset / L0)),
+      };
+    });
     const r = computeSaddleCompensation(errors, L0);
-    expect(r.deltaSMm).toBeGreaterThan(0);
-    // Solo ΔS at fret 12 for +10 ¢:
-    const expected = soloDeltaSMm(L0, 12, 10);
-    expect(r.deltaSMm).toBeCloseTo(expected, 0);
-    expect(r.rmsCentsAfter).toBeLessThan(r.rmsCentsBefore);
-    expect(r.rmsCentsAfter).toBeLessThan(3);
+    expect(r.deltaSMm).toBeCloseTo(trueOffset, 5);
+    expect(r.rmsCentsAfter).toBeLessThan(1e-5);
     expect(r.fretsUsed).not.toContain(0);
   });
 

@@ -23,30 +23,36 @@ export interface JointGlideFit {
   readonly converged: boolean;
 }
 
+function createHannWindow(winLen: number): Float64Array {
+  const twoPiOverNm1 = winLen > 1 ? (2.0 * Math.PI) / (winLen - 1) : 0.0;
+  const win = new Float64Array(winLen);
+  for (let n = 0; n < winLen; n++) {
+    win[n] = winLen > 1 ? 0.5 * (1.0 - Math.cos(twoPiOverNm1 * n)) : 1.0;
+  }
+  return win;
+}
+
 function hannDtftMagnitude(
-  samples: Float64Array,
-  start: number,
+  windowedBuf: Float64Array,
   winLen: number,
   freqHz: number,
   sampleRate: number
 ): number {
-  const twoPiOverNm1 = winLen > 1 ? (2.0 * Math.PI) / (winLen - 1) : 0.0;
   const omega = (2.0 * Math.PI * freqHz) / sampleRate;
-  let re = 0.0;
-  let im = 0.0;
+  const coeff = 2.0 * Math.cos(omega);
+  let s1 = 0.0;
+  let s2 = 0.0;
   for (let n = 0; n < winLen; n++) {
-    const w = winLen > 1 ? 0.5 * (1.0 - Math.cos(twoPiOverNm1 * n)) : 1.0;
-    const x = samples[start + n]! * w;
-    const angle = omega * n;
-    re += x * Math.cos(angle);
-    im -= x * Math.sin(angle);
+    const s0 = windowedBuf[n]! + coeff * s1 - s2;
+    s2 = s1;
+    s1 = s0;
   }
-  return Math.hypot(re, im);
+  const power = s1 * s1 + s2 * s2 - coeff * s1 * s2;
+  return Math.sqrt(Math.max(0.0, power));
 }
 
 function refinePartialPeakHz(
-  samples: Float64Array,
-  start: number,
+  windowedBuf: Float64Array,
   winLen: number,
   sampleRate: number,
   centerHz: number,
@@ -61,7 +67,7 @@ function refinePartialPeakHz(
   let bestBin = minBin;
   let bestMag = -1.0;
   for (let b = minBin; b <= maxBin; b++) {
-    const mag = hannDtftMagnitude(samples, start, winLen, (b * sampleRate) / winLen, sampleRate);
+    const mag = hannDtftMagnitude(windowedBuf, winLen, (b * sampleRate) / winLen, sampleRate);
     if (mag > bestMag) {
       bestMag = mag;
       bestBin = b;
@@ -74,8 +80,8 @@ function refinePartialPeakHz(
   let hi = Math.min(0.45 * sampleRate, (bestBin + 1) * df);
   let x1 = hi - invPhi * (hi - lo);
   let x2 = lo + invPhi * (hi - lo);
-  let f1 = hannDtftMagnitude(samples, start, winLen, x1, sampleRate);
-  let f2 = hannDtftMagnitude(samples, start, winLen, x2, sampleRate);
+  let f1 = hannDtftMagnitude(windowedBuf, winLen, x1, sampleRate);
+  let f2 = hannDtftMagnitude(windowedBuf, winLen, x2, sampleRate);
 
   for (let iter = 0; iter < 40 && hi - lo > 1e-4; iter++) {
     if (f1 < f2) {
@@ -83,18 +89,18 @@ function refinePartialPeakHz(
       x1 = x2;
       f1 = f2;
       x2 = lo + invPhi * (hi - lo);
-      f2 = hannDtftMagnitude(samples, start, winLen, x2, sampleRate);
+      f2 = hannDtftMagnitude(windowedBuf, winLen, x2, sampleRate);
     } else {
       hi = x2;
       x2 = x1;
       f2 = f1;
       x1 = hi - invPhi * (hi - lo);
-      f1 = hannDtftMagnitude(samples, start, winLen, x1, sampleRate);
+      f1 = hannDtftMagnitude(windowedBuf, winLen, x1, sampleRate);
     }
   }
 
   const freqHz = 0.5 * (lo + hi);
-  const magnitude = hannDtftMagnitude(samples, start, winLen, freqHz, sampleRate);
+  const magnitude = hannDtftMagnitude(windowedBuf, winLen, freqHz, sampleRate);
   return { freqHz, magnitude: Math.max(magnitude, bestMag) };
 }
 
@@ -173,18 +179,24 @@ export function trackPartialsOverTime(
 
   const winLen = Math.max(64, Math.round(frameDurationSec * sampleRate));
   const hopLen = Math.max(1, Math.round(hopDurationSec * sampleRate));
+  const hann = createHannWindow(winLen);
+  const windowedBuf = new Float64Array(winLen);
   const observations: PartialObservation[] = [];
 
   for (let start = 0; start + winLen <= samples.length; start += hopLen) {
     const seedF0 = coarseSeedF0Hz(samples, start, winLen, sampleRate, minFreqHz, maxFreqHz);
     if (!seedF0) continue;
 
+    for (let n = 0; n < winLen; n++) {
+      windowedBuf[n] = samples[start + n]! * hann[n]!;
+    }
+
     const timeSec = (start + 0.5 * winLen) / sampleRate;
     for (let k = 1; k <= numPartials; k++) {
       const expectedHz = k * seedF0 * Math.sqrt(1.0 + initialBGuess * k * k);
       if (expectedHz >= 0.45 * sampleRate) break;
 
-      const peak = refinePartialPeakHz(samples, start, winLen, sampleRate, expectedHz);
+      const peak = refinePartialPeakHz(windowedBuf, winLen, sampleRate, expectedHz);
       if (peak.magnitude > 0) {
         observations.push({
           harmonicIndex: k,

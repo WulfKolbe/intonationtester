@@ -40,34 +40,59 @@ function lanczosKernel(u: number, a: number): number {
   return (a * Math.sin(piU) * Math.sin(piUOverA)) / (piU * piU);
 }
 
-function interpolateLanczos(samples: Float64Array, t: number, a: number): number {
-  const base = Math.floor(t);
-  let sum = 0.0;
-  for (let m = base - a + 1; m <= base + a; m++) {
-    if (m < 0 || m >= samples.length) continue;
-    sum += samples[m]! * lanczosKernel(t - m, a);
-  }
-  return sum;
-}
-
 function fractionalNormalizedCorrelation(
   samples: Float64Array,
   start: number,
   compareLen: number,
   tau: number,
-  a: number
+  a: number,
+  weights: Float64Array
 ): number {
+  const tauInt = Math.floor(tau);
+  const frac = tau - tauInt;
+  const span = 2 * a;
+  for (let idx = 0; idx < span; idx++) {
+    const k = idx - a + 1;
+    weights[idx] = lanczosKernel(frac - k, a);
+  }
+
   let num = 0.0;
   let normX = 0.0;
   let normY = 0.0;
 
-  for (let j = 0; j < compareLen; j++) {
-    const idx = start + j;
-    const x = samples[idx]!;
-    const y = interpolateLanczos(samples, idx + tau, a);
-    num += x * y;
-    normX += x * x;
-    normY += y * y;
+  const firstBase = start + tauInt;
+  const lastBase = start + compareLen - 1 + tauInt;
+  const allInBounds = firstBase - a + 1 >= 0 && lastBase + a < samples.length;
+
+  if (allInBounds) {
+    for (let j = 0; j < compareLen; j++) {
+      const idx = start + j;
+      const x = samples[idx]!;
+      const base = idx + tauInt - a + 1;
+      let y = 0.0;
+      for (let m = 0; m < span; m++) {
+        y += samples[base + m]! * weights[m]!;
+      }
+      num += x * y;
+      normX += x * x;
+      normY += y * y;
+    }
+  } else {
+    for (let j = 0; j < compareLen; j++) {
+      const idx = start + j;
+      const x = samples[idx]!;
+      const base = idx + tauInt - a + 1;
+      let y = 0.0;
+      for (let m = 0; m < span; m++) {
+        const sIdx = base + m;
+        if (sIdx >= 0 && sIdx < samples.length) {
+          y += samples[sIdx]! * weights[m]!;
+        }
+      }
+      num += x * y;
+      normX += x * x;
+      normY += y * y;
+    }
   }
 
   const denom = Math.sqrt(normX * normY);
@@ -80,6 +105,7 @@ function refineLagGoldenSection(
   compareLen: number,
   tau0: number,
   a: number,
+  weights: Float64Array,
   tolerance = 1e-6
 ): { tau: number; correlation: number } {
   let left = tau0 - 0.6;
@@ -87,8 +113,8 @@ function refineLagGoldenSection(
 
   let x1 = right - INV_GOLDEN_RATIO * (right - left);
   let x2 = left + INV_GOLDEN_RATIO * (right - left);
-  let f1 = fractionalNormalizedCorrelation(samples, start, compareLen, x1, a);
-  let f2 = fractionalNormalizedCorrelation(samples, start, compareLen, x2, a);
+  let f1 = fractionalNormalizedCorrelation(samples, start, compareLen, x1, a, weights);
+  let f2 = fractionalNormalizedCorrelation(samples, start, compareLen, x2, a, weights);
 
   while (right - left > tolerance) {
     if (f1 < f2) {
@@ -96,19 +122,46 @@ function refineLagGoldenSection(
       x1 = x2;
       f1 = f2;
       x2 = left + INV_GOLDEN_RATIO * (right - left);
-      f2 = fractionalNormalizedCorrelation(samples, start, compareLen, x2, a);
+      f2 = fractionalNormalizedCorrelation(samples, start, compareLen, x2, a, weights);
     } else {
       right = x2;
       x2 = x1;
       f2 = f1;
       x1 = right - INV_GOLDEN_RATIO * (right - left);
-      f1 = fractionalNormalizedCorrelation(samples, start, compareLen, x1, a);
+      f1 = fractionalNormalizedCorrelation(samples, start, compareLen, x1, a, weights);
     }
   }
 
   const bestTau = 0.5 * (left + right);
-  const bestCorr = fractionalNormalizedCorrelation(samples, start, compareLen, bestTau, a);
+  const bestCorr = fractionalNormalizedCorrelation(
+    samples,
+    start,
+    compareLen,
+    bestTau,
+    a,
+    weights
+  );
   return { tau: bestTau, correlation: bestCorr };
+}
+
+interface HannWindowCache {
+  readonly win: Float64Array;
+  readonly powerScale: number;
+}
+
+function createHannWindowCache(windowLen: number): HannWindowCache {
+  const twoPiOverNm1 = windowLen > 1 ? (2.0 * Math.PI) / (windowLen - 1) : 0.0;
+  const win = new Float64Array(windowLen);
+  let sumW = 0;
+  let sumW2 = 0;
+  for (let n = 0; n < windowLen; n++) {
+    const w = 0.5 * (1.0 - Math.cos(twoPiOverNm1 * n));
+    win[n] = w;
+    sumW += w;
+    sumW2 += w * w;
+  }
+  const powerScale = sumW > 1e-18 ? (2.0 * sumW2) / (sumW * sumW) : 0.0;
+  return { win, powerScale };
 }
 
 function evaluateHarmonicSupport(
@@ -118,28 +171,21 @@ function evaluateHarmonicSupport(
   sampleRate: number,
   f0Hz: number,
   inharmonicityB: number,
+  hann: HannWindowCache,
+  windowedBuf: Float64Array,
   maxHarmonics = 4
 ): number {
-  const twoPiOverNm1 = windowLen > 1 ? (2.0 * Math.PI) / (windowLen - 1) : 0.0;
+  const { win, powerScale } = hann;
+  if (powerScale <= 0) return 0.0;
 
-  // Precompute Hann window; normalize DTFT power by window coherent gain so
-  // a pure windowed sinusoid yields a support ratio of ~1 (Parseval-correct).
-  const win = new Float64Array(windowLen);
-  let sumW = 0;
-  let sumW2 = 0;
   let windowedSignalEnergy = 0;
   for (let n = 0; n < windowLen; n++) {
-    const w = 0.5 * (1.0 - Math.cos(twoPiOverNm1 * n));
-    win[n] = w;
-    sumW += w;
-    sumW2 += w * w;
-    const s = samples[start + n]! * w;
+    const s = samples[start + n]! * win[n]!;
+    windowedBuf[n] = s;
     windowedSignalEnergy += s * s;
   }
 
-  if (windowedSignalEnergy <= 1e-18 || sumW <= 1e-18) return 0.0;
-
-  const powerScale = (2.0 * sumW2) / (sumW * sumW);
+  if (windowedSignalEnergy <= 1e-18) return 0.0;
 
   let harmonicPowerSum = 0.0;
   for (let k = 1; k <= maxHarmonics; k++) {
@@ -147,17 +193,16 @@ function evaluateHarmonicSupport(
     if (fk >= 0.48 * sampleRate) break;
 
     const omega = (2.0 * Math.PI * fk) / sampleRate;
-    let re = 0.0;
-    let im = 0.0;
-
+    const coeff = 2.0 * Math.cos(omega);
+    let s1 = 0.0;
+    let s2 = 0.0;
     for (let n = 0; n < windowLen; n++) {
-      const s = samples[start + n]! * win[n]!;
-      const phase = omega * n;
-      re += s * Math.cos(phase);
-      im -= s * Math.sin(phase);
+      const s0 = windowedBuf[n]! + coeff * s1 - s2;
+      s2 = s1;
+      s1 = s0;
     }
-
-    harmonicPowerSum += powerScale * (re * re + im * im);
+    const power = s1 * s1 + s2 * s2 - coeff * s1 * s2;
+    harmonicPowerSum += powerScale * power;
   }
 
   return Math.min(1.0, harmonicPowerSum / windowedSignalEnergy);
@@ -194,6 +239,9 @@ export function estimatePitchTrajectory(
   }
 
   const cmndf = new Float64Array(tauMax + 1);
+  const lanczosWeights = new Float64Array(2 * lanczosRadius);
+  const hannCache = createHannWindowCache(frameLen);
+  const windowedBuf = new Float64Array(frameLen);
   const results: PitchFrame[] = [];
   let frameIndex = 0;
 
@@ -251,7 +299,8 @@ export function estimatePitchTrajectory(
       anchorStart,
       compareLen,
       selectedTau,
-      lanczosRadius
+      lanczosRadius,
+      lanczosWeights
     );
 
     const f0Hz = sampleRate / refinedTau;
@@ -264,7 +313,9 @@ export function estimatePitchTrajectory(
       frameLen,
       sampleRate,
       f0Hz,
-      inharmonicityB
+      inharmonicityB,
+      hannCache,
+      windowedBuf
     );
 
     results.push({

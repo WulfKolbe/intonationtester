@@ -8,15 +8,23 @@
  *   L_n  = (L0 + ΔS) − P_n
  *        = L0 · 2^(−n/12) + ΔS            vibrating length at fret n
  *
- * With T, μ fixed, f ∝ 1/L (Mersenne). A cents error c_n (sharp > 0)
- * requires L_n → L_n · 2^(c_n/1200), i.e. a solo saddle move of
+ * Moving the saddle by ΔS also changes the open-string vibrating length to
+ * L0 + ΔS, and the open string is retuned to f_open (so √(T/μ) scales by
+ * 1 + ΔS / L0). By Mersenne's law, the fretted-to-open pitch ratio becomes
  *
- *   ΔS_n = L_n0 · (2^(c_n/1200) − 1),     L_n0 = L0 · 2^(−n/12)
+ *   f_n' / f_open = (L0 + ΔS) / (L_n0 + ΔS)
+ *                 = 2^(n/12) · (1 + ΔS / L0) / (1 + ΔS / L_n0),
+ *
+ * where L_n0 = L0 · 2^(−n/12). A cents error c_n (sharp > 0) is therefore
+ * zeroed by a solo saddle move solving (1 + ΔS/L_n0) / (1 + ΔS/L0) = k_n,
+ * k_n = 2^(c_n/1200):
+ *
+ *   ΔS_n = L_n0 · (k_n − 1) / (1 − k_n · 2^(−n/12))
  *
  * The optimal single ΔS minimises Σ_n r_n(ΔS)² over fretted notes
  * (fret ≥ 1; the open string is the tuning reference), with
  *
- *   r_n(ΔS) = c_n − 1200 · log2(1 + ΔS / L_n0)
+ *   r_n(ΔS) = c_n − 1200 · log2((1 + ΔS / L_n0) / (1 + ΔS / L0))
  *
  * Optional rational-interval weighting (`RationalWeightOptions`): residual
  * interval errors that land a pair of frets on a just (rational) ratio are
@@ -97,15 +105,25 @@ export function unfrettedLengthMm(scaleLengthMm: number, fret: number): number {
 }
 
 /**
- * Solo saddle move (mm) that would zero the cents error at one fret.
+ * Solo saddle move (mm) that would zero the cents error at one fret after
+ * retuning the open string to its reference pitch.
  * Positive = lengthen (flatten a sharp note).
  */
 export function soloDeltaSMm(scaleLengthMm: number, fret: number, centsError: number): number {
-  const l0 = unfrettedLengthMm(scaleLengthMm, fret);
-  return l0 * (Math.pow(2, centsError / 1200) - 1);
+  const ratio = Math.pow(2, -fret / 12);
+  const l0 = scaleLengthMm * ratio;
+  const k = Math.pow(2, centsError / 1200);
+  const denom = 1 - k * ratio;
+  if (denom <= 1e-9) {
+    return Infinity;
+  }
+  return (l0 * (k - 1)) / denom;
 }
 
-/** Cents residual at fret n after a saddle move ΔS (mm). */
+/**
+ * Cents residual at fret n after a saddle move ΔS (mm) and retuning the
+ * open string to its reference pitch.
+ */
 export function residualCents(
   scaleLengthMm: number,
   fret: number,
@@ -113,7 +131,12 @@ export function residualCents(
   deltaSMm: number
 ): number {
   const l0 = unfrettedLengthMm(scaleLengthMm, fret);
-  return centsError - 1200 * Math.log2(1 + deltaSMm / l0);
+  const num = 1 + deltaSMm / l0;
+  const den = 1 + deltaSMm / scaleLengthMm;
+  if (num <= 0 || den <= 0) {
+    return num <= 0 ? Infinity : -Infinity;
+  }
+  return centsError - 1200 * Math.log2(num / den);
 }
 
 /** Cents size of a just ratio, e.g. (3,2) → ~701.955 ¢. */
@@ -266,9 +289,14 @@ export function fitDeltaSMm(
           return sum;
         }
       : buildRationalCost(fretted, scaleLengthMm, resolveRationalWeight(rational));
-  const solos = fretted.map((e) => soloDeltaSMm(scaleLengthMm, e.fret, e.centsError));
-  const loBound = Math.max(Math.min(...solos) * 1.5 - 1, -scaleLengthMm * 0.5);
-  const hiBound = Math.max(Math.max(...solos) * 1.5 + 1, 1);
+  const minL0 = Math.min(...fretted.map((e) => unfrettedLengthMm(scaleLengthMm, e.fret)));
+  const finiteSolos = fretted
+    .map((e) => soloDeltaSMm(scaleLengthMm, e.fret, e.centsError))
+    .filter(Number.isFinite);
+  const minSolo = finiteSolos.length > 0 ? Math.min(...finiteSolos) : 0;
+  const maxSolo = finiteSolos.length > 0 ? Math.max(...finiteSolos) : 0;
+  const loBound = Math.max(minSolo * 1.5 - 1, -minL0 * 0.9);
+  const hiBound = Math.min(Math.max(maxSolo * 1.5 + 1, 1), scaleLengthMm * 0.5);
   let lo = loBound;
   let hi = hiBound;
   if (rational !== undefined) {

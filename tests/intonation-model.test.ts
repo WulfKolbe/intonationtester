@@ -58,6 +58,24 @@ describe("Pitch relaxation fit", () => {
       /Need >= 6/
     );
   });
+
+  test("ignores quiet damped release-tail frames with shifted pitch", () => {
+    const active = synthFrames(616.0, 0.2, 0.2, 12);
+    // Append 18 quiet (-30 dB RMS) tail frames sitting 80 cents flat (e.g., finger lift)
+    const tail: PitchFrame[] = Array.from({ length: 18 }, (_, i) => ({
+      frameIndex: 12 + i,
+      timeSec: 0.02 + (12 + i) * 0.01,
+      tauSamples: 48000 / 585,
+      f0Hz: 585.0,
+      centsFromTarget: 0,
+      rmsAmplitude: 0.002,
+      aperiodicity: 0.04,
+      correlation: 0.95,
+      harmonicSupport: 0.9,
+    }));
+    const fit = fitPitchRelaxation([...active, ...tail]);
+    expect(Math.abs(1200 * Math.log2(fit.fIntonationHz / 616.0))).toBeLessThan(2.0);
+  });
 });
 
 describe("Amplitude coupling regression", () => {

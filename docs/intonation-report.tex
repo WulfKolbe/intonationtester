@@ -116,15 +116,18 @@ string's own range and snapped sequentially to a fret.
 For every string the reported error is referenced to that string's own open
 note, so
 \begin{equation}
-  \varepsilon(f) = 1200 \log_2 \frac{f_{\mathrm{meas}}(f)}
-                                        {f_{\mathrm{open}}\, 2^{f/12}}
+  \varepsilon(n) = 1200 \log_2 \frac{f_{\mathrm{meas}}(n)}
+                                        {f_{\mathrm{open}}\, 2^{n/12}}
   \qquad [\text{cents}],
 \end{equation}
-which is independent of scale length.  The saddle displacement that removes the
-systematic part of $\varepsilon$ is then obtained from the fitted asymptotic
-error and scales linearly with the scale length $L$:
+which is independent of scale length.  Moving the saddle by $\Delta S$ shifts
+both the fretted length ($L_{n,0} + \Delta S$, $L_{n,0} = L\,2^{-n/12}$) and
+the open length ($L + \Delta S$), which is then retuned to $f_{\mathrm{open}}$.
+The least-squares saddle displacement $\Delta S$ therefore minimises
 \begin{equation}
-  \Delta S \;\propto\; L \,\bigl(2^{\varepsilon_\infty/1200} - 1\bigr).
+  \sum_{n \ge 1} \left[\varepsilon(n) - 1200 \log_2\!\left(
+    \frac{1 + \Delta S / L_{n,0}}{1 + \Delta S / L}
+  \right)\right]^2.
 \end{equation}
 
 \begin{quotation}

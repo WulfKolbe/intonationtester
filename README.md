@@ -122,9 +122,9 @@ cents errors are converted into the **single saddle move** that minimises
 overall fretted error (Mersenne, `f ∝ 1/L`):
 
 ```text
-L_n(ΔS) = L0 · 2^(−n/12) + ΔS          vibrating length at fret n
-ΔS_n    = L_n0 · (2^(c_n/1200) − 1)     solo fix for cents error c_n
-ΔS*     = argmin Σ_n [c_n − 1200·log2(1 + ΔS/L_n0)]²   (frets ≥ 1)
+L_n(ΔS) = L0 · 2^(−n/12) + ΔS                      vibrating length at fret n
+ΔS_n    = L_n0 · (k_n − 1) / (1 − k_n · 2^(−n/12))  solo fix (k_n = 2^(c_n/1200))
+ΔS*     = argmin Σ_n [c_n − 1200·log2((1 + ΔS/L_n0)/(1 + ΔS/L0))]²   (frets ≥ 1)
 ```
 
 Positive `ΔS` = move the saddle **toward the tailpiece** (lengthen the string,
@@ -278,9 +278,7 @@ pdflatex docs/intonation-math.tex
 - de Cheveigné & Kawahara (2002), *YIN* — fundamental frequency estimation
 - Hua & Sarkar (1990), *Matrix Pencil Method* for damped sinusoids
 - Lee, Smith, Abel & Berners (DAFx-09), per-partial pitch glide models
-- J. O. Smith, *Simple Strings* — stiff-string harmonics
-- Abel & Smith (2009), DFT peak interpolation for pitch tracking
-- Cass (2016), *The Geometry of Guitar Intonation* — saddle/nut compensation models
+- J. O. Smith (2010), *Physical Audio Signal Processing* ("Simple Strings") — stiff-string harmonics
 - French (2009), *Engineering the Guitar* — fretting stretch, bending stiffness, scale lengths
 
 ## License
