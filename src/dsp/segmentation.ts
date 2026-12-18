@@ -64,17 +64,24 @@ export function segmentNotes(
   const analysisSignal = filtfiltHighpass(input, highpassHz, sampleRate);
   const fastEnv = rmsEnvelope(detectSignal, sampleRate, fastEnvSec);
 
-  // Noise gate from leading silence (if present)
-  const noiseWindowSamples = Math.max(8, Math.round(noiseWindowSec * sampleRate));
-  const { median, sigma } = estimateNoiseFloor(fastEnv, noiseWindowSamples);
-  const noiseGate = median + Math.max(thresholdSigma * sigma, 1e-4);
-
   // Global envelope peak: onset must exceed a fraction of the strongest
   // pluck so low-level rustle cannot open the gate.
   let peakGlobal = 0;
   for (let i = 0; i < fastEnv.length; i++) {
     if (fastEnv[i]! > peakGlobal) peakGlobal = fastEnv[i]!;
   }
+
+  // Noise gate from leading silence (if present). A file may start mid-note
+  // (bare ffmpeg exports, cropped recordings): the leading window is then
+  // already at note level and cannot serve as a silence baseline — fall back
+  // to peak-relative gating with a negligible floor so onset and release
+  // still work.
+  const noiseWindowSamples = Math.max(8, Math.round(noiseWindowSec * sampleRate));
+  const { median: leadMedian, sigma } = estimateNoiseFloor(fastEnv, noiseWindowSamples);
+  const startsMidNote = peakGlobal > 0 && leadMedian > 0.5 * peakGlobal;
+  const noiseGate = startsMidNote
+    ? 1e-4
+    : leadMedian + Math.max(thresholdSigma * sigma, 1e-4);
   const onThreshold = Math.max(noiseGate, onsetPeakRatio * peakGlobal);
 
   const holdSamples = Math.max(1, Math.round(releaseHoldSec * sampleRate));

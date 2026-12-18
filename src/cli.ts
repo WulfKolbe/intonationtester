@@ -365,7 +365,10 @@ async function cmdAnalyze(args: Args): Promise<void> {
       minNoteDurSec: 0.3,
     });
     if (segments.length === 0) {
-      console.error(`no note segments detected in ${path}`);
+      console.error(
+        `no note segments detected in ${path} — the note needs a detectable onset ` +
+          `(lead-in silence before it starts)`
+      );
       process.exit(1);
     }
     for (let i = 0; i < segments.length; i++) {
@@ -384,7 +387,10 @@ async function cmdAnalyze(args: Args): Promise<void> {
         minNoteDurSec: 0.15,
       });
       if (segments.length === 0) {
-        console.warn(`warning: no note segments detected in ${path}`);
+        console.warn(
+          `warning: no note segments detected in ${path} — the note needs a detectable ` +
+            `onset (lead-in silence before it starts)`
+        );
         continue;
       }
       const seg = segments[0]!;
@@ -395,6 +401,18 @@ async function cmdAnalyze(args: Args): Promise<void> {
 
   if (openState.hz === null || results.length === 0) {
     console.error("no frets could be analyzed");
+    process.exit(1);
+  }
+  // Every fret target is anchored on the reference note at fretStart; if that
+  // note was not analyzed, later frets would silently inherit its pitch slot
+  // and the report would claim a wrong absolute pitch (e.g. a missing open
+  // string turns fret 3 into a -300 cent "error").
+  if (!results.some((r) => r.fret === fretStart)) {
+    console.error(
+      `reference note (fret ${fretStart}) could not be analyzed; fret targets are ` +
+        `anchored on it, so no absolute report can be written. Its note segment ` +
+        `must be detected (file starts with lead-in silence, contains a clear onset).`
+    );
     process.exit(1);
   }
   const openMeasuredHz = openState.hz;
